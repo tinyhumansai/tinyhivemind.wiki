@@ -1,0 +1,23 @@
+### tinyhivemind
+
+**Start here**
+- [Home](Home)
+- [Quick start](Quick-start)
+- [Architecture](Architecture)
+
+**The algebra**
+- [Desks and rosters](Desks-and-rosters)
+- [Mentions](Mentions)
+- [Transcript projection](Transcript-projection)
+- [Responder ladder](Responder-ladder)
+
+**Deliberation**
+- [Hive episodes](Hive-episodes)
+- [Trace grammar](Trace-grammar)
+- [Episode policy](Episode-policy)
+- [Benchmarks](Benchmarks)
+
+**Working on it**
+- [Host integration](Host-integration)
+- [Development](Development)
+- [FAQ](FAQ)
