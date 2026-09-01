@@ -27,6 +27,7 @@ a fold over data you already hold. There is no IO anywhere in it.
 - [Desks and rosters](Desks-and-rosters)
 - [Mentions](Mentions)
 - [Transcript projection](Transcript-projection)
+- [Threads](Threads)
 - [Responder ladder](Responder-ladder)
 
 ## The part that converges

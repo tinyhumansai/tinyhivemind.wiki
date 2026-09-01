@@ -49,10 +49,11 @@ Everything that has to wait, expressed against ports a host implements.
 | module | what it holds |
 | --- | --- |
 | `session` | the `SessionLog` port, the paging walk, and attributed projection |
+| `threads` | a bounded, recency-ordered index of a desk's live threads |
 | `sharing` | continuous transcript sharing over a caller-owned watermark |
 | `responder` | the `Selector` port and model-assisted responder choice |
 | `dispatch` | the mention-dispatch edge and the `MentionTurnQueue` boundary |
-| `briefing` | ephemeral team initialization text |
+| `briefing` | ephemeral team initialization, and typed per-turn context |
 
 It depends on the core crate and re-exports it, so a host takes one dependency
 instead of two and the types crossing the boundary are the same types rather

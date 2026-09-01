@@ -53,6 +53,12 @@ constants bound it:
 Hitting `SCAN_LIMIT` is a successful partial projection, not an error. A busy
 channel with one relevant thread in it should still produce a turn.
 
+A desk is not flat, and the walk knows it. A thread-scoped query returns the
+root and its direct replies. A channel-level query returns every root and each
+root's first reply, so an agent reading a desk sees answers rather than a run
+of unanswered questions, and still never reads a second thread's interior. See
+[Threads](Threads).
+
 Page validation is strict. A host that violates ordering, uniqueness, size, or
 cursor contracts gets a typed error rather than a plausible-looking history.
 

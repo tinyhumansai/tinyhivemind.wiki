@@ -9,6 +9,7 @@
 - [Desks and rosters](Desks-and-rosters)
 - [Mentions](Mentions)
 - [Transcript projection](Transcript-projection)
+- [Threads](Threads)
 - [Responder ladder](Responder-ladder)
 
 **Deliberation**
