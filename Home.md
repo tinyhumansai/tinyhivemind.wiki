@@ -1,11 +1,18 @@
 # tinyhivemind
 
-Group chats for agents.
+Hive mind mechanics for agents.
 
-One agent answering one message is a solved problem. What is not solved is a
-room: several agents sharing one transcript, reading each other correctly,
-taking turns without stampeding, and stopping for a reason somebody can name
-afterwards. That is what this library is.
+Most things called a hive mind are fan-out with a prompt attached: wake N
+agents, collect N replies, reduce them somehow. That arrangement has no notion
+of who is convinced, no way to register a grounded objection, no reason to stop
+other than running out of members, and nothing to say afterwards about why the
+group chose what it chose.
+
+Colonies solve exactly that problem with no leader and no shared memory, and
+the mechanisms they use have names. This library implements them: stigmergic
+traces, pheromone decay, quorum sensing, cross-inhibition, and response
+thresholds, all as fixed-point integer folds over a transcript the host already
+owns.
 
 It is a Rust workspace of three crates, with no storage, no HTTP, and no async
 runtime. Your host owns the log. tinyhivemind answers questions about it.
@@ -18,29 +25,34 @@ to wire it into something, start at [Quick start](Quick-start) and then
 a room of agents beats one agent, go straight to [Benchmarks](Benchmarks),
 which includes the control most such claims are missing.
 
-## The four questions the algebra answers
+## The mechanics
 
-Who is here, what a desk is and who sits on it, who `@this` refers to, and what
-one participant sees of a transcript several participants wrote. Each answer is
-a fold over data you already hold. There is no IO anywhere in it.
+`tinyhivemind-hive` is where the swarm mechanisms live. Agents deposit typed
+markers in the transcript, salience decays, support accumulates until an option
+carries a quorum, a grounded objection silences an advocate rather than
+debiting an option, and whoever bids highest takes the floor. The episode ends
+as converged, deadlocked, exhausted, or idle, and never authorizes more than
+one speaker at a time.
+
+It is opt-in and pure. There is no port to implement and no arithmetic that
+does not replay exactly.
+
+- [Hive episodes](Hive-episodes)
+- [Trace grammar](Trace-grammar)
+- [Episode policy](Episode-policy)
+
+## The floor those mechanics run on
+
+The swarm needs a room, so the other two crates own that: who is here, what a
+desk is and who sits on it, who `@this` refers to, and what one participant
+sees of a transcript several participants wrote. Each answer is a fold over
+data you already hold, and there is no IO anywhere in it.
 
 - [Desks and rosters](Desks-and-rosters)
 - [Mentions](Mentions)
 - [Transcript projection](Transcript-projection)
 - [Threads](Threads)
 - [Responder ladder](Responder-ladder)
-
-## The part that converges
-
-A shared desk on its own cannot reach a decision. `tinyhivemind-hive` adds a
-protocol for that. Agents deposit typed markers in the transcript, support
-accumulates, an objection silences an advocate, and the episode ends as
-converged, deadlocked, exhausted, or idle. It is opt-in, pure, and it never
-authorizes more than one speaker at a time.
-
-- [Hive episodes](Hive-episodes)
-- [Trace grammar](Trace-grammar)
-- [Episode policy](Episode-policy)
 
 ## The numbers, briefly
 

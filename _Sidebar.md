@@ -12,7 +12,7 @@
 - [Threads](Threads)
 - [Responder ladder](Responder-ladder)
 
-**Deliberation**
+**Hive mechanics**
 - [Hive episodes](Hive-episodes)
 - [Trace grammar](Trace-grammar)
 - [Episode policy](Episode-policy)

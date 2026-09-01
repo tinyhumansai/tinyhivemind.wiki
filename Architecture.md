@@ -64,8 +64,10 @@ Three ports, and nothing else, is the whole surface a host implements:
 
 ## tinyhivemind-hive
 
-Bounded group deliberation. It answers a different question from the other two:
-not who responds to this message, but how a room reaches a decision.
+The swarm mechanisms. It answers a different question from the other two: not
+who responds to this message, but how a room of agents reaches a decision at
+all. Stigmergic traces, decaying salience, quorum sensing, cross-inhibition,
+and a response-threshold bid for the floor.
 
 | module | what it holds |
 | --- | --- |

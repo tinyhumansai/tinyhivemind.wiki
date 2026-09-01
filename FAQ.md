@@ -6,6 +6,21 @@ No. There is no runtime to adopt, no executor to inherit, no trait object graph
 to fill in. It is three crates of folds plus three ports, and the widest of
 those ports has one method.
 
+**Is this actually a hive mind, or is that just branding?**
+
+The mechanisms are the literal ones. Stigmergy is Grassé's: a deposit in a
+shared medium is the stimulus for the next unit of work, and no agent addresses
+another. Salience decays exponentially the way trail pheromone evaporates.
+Quorum sensing counts distinct grounded supporters inside a window rather than
+scoring an option, which is how a honeybee swarm settles a nest site.
+Cross-inhibition silences an advocate rather than debiting an option, which is
+the swarm's stop signal. The bid for the floor is the response-threshold model
+of division of labour, which is also Pandemonium's decision demon from the
+other direction.
+
+What it is not is an emergent-intelligence claim. See the question below about
+whether a room gives better answers.
+
 **Why is there no fan-out?**
 
 Because the failure mode of a naive hive mind is a message that starts N turns
