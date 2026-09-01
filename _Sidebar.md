@@ -9,6 +9,7 @@
 - [Shared medium](Shared-medium)
 - [Desks and rosters](Desks-and-rosters)
 - [Mentions](Mentions)
+- [Cross-desk referral](Cross-desk-referral)
 - [Transcript projection](Transcript-projection)
 - [Threads](Threads)
 - [Recall](Recall)

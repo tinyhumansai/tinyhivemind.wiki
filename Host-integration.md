@@ -2,7 +2,7 @@
 
 The host owns storage, transports, model clients, HTTP routes, authorization,
 rendering, and the choice of async executor. tinyhivemind owns none of that and
-never will. What it asks for is three ports, and two of them are optional.
+never will. What it asks for is four ports, and three of them are optional.
 
 ## SessionLog
 
@@ -69,6 +69,31 @@ record nor a child turn.
 
 The library owns no journal and does not retry a failure or a refusal.
 
+## ReferralQueue
+
+Optional, and needed only if you enable [cross-desk referral](Cross-desk-referral).
+
+```rust
+pub trait ReferralQueue: Send + Sync {
+    fn enqueue_once(&self, referral: Referral) -> ReferralFuture<'_>;
+}
+```
+
+Everything `MentionTurnQueue` requires, plus one thing that follows from the
+only difference: **the child turn may run on a different conversation from the
+one that triggered it.** A `Referral` therefore names two — `from`, where the
+trigger was committed, and `to`, where the child turn runs — and the
+idempotency key is `referral.from` plus `referral.key.trigger_sequence`.
+
+Revalidate authorization and target availability **on both conversations**. A
+crossing referral writes into a channel its author is not a member of, so a
+transaction that authorizes only the source desk has authorized nothing.
+
+One more obligation is yours and has no equivalent in the other ports: when you
+run a child turn that carried a `ReferralOrigin`, pass that origin back in the
+next `ReferralInput`, or the answer has no way home. The library does not
+remember it.
+
 ## What you own that the library will not do for you
 
 **Prompting.** The trace grammar is a parser, not a teacher. Live runs showed
@@ -79,6 +104,14 @@ fixed in the prompt, and each fix is a host obligation. See
 [taxonomy of multi-agent failures](https://arxiv.org/abs/2503.13657) for how
 ordinary they are.
 
+Two more, from the federated live runs, if you enable referral. **A move that is
+not in the list of moves is not offered:** two runs and fifty turns produced
+zero cross-channel messages while `@#deskid` was explained *above* the marker
+list rather than placed *in* it. And **an answering turn needs the answerer's
+own private facts** — without them the only thing a desk can send across a
+channel is its opinion, and in one run a desk exported its wrong hypothesis to
+the one desk that had been reasoning correctly.
+
 **Committing state.** `EpisodeState` and `SharingState` are returned, never
 applied. Commit after the turn is durably appended, so a crash leaves the
 watermark behind rather than ahead.
@@ -86,6 +119,18 @@ watermark behind rather than ahead.
 **Policy.** Hop limits, quorum thresholds, turn budgets, and whether mention
 dispatch is on at all are yours. The library ships conservative defaults and
 adds no hidden ceiling of its own.
+
+**Breadth, where depth is not enough.** `max_hops` bounds how *deep* a referral
+chain goes. Nothing bounds how many channels one desk may ask, because only you
+know what a question costs you. The benchmark's host caps it at one question per
+peer desk, and that cap is the host's, not the library's.
+
+**Timing, when a room can decide before an answer lands.** A desk whose members
+share a blind spot reaches quorum inside its own blind opening round, so a
+cross-channel answer arriving after that is information the desk has already
+voted past. Whether your agents ask before or after backing something is the
+single largest effect the federated benchmark measured, and it is entirely
+yours. See [Cross-desk referral](Cross-desk-referral#timing-is-load-bearing).
 
 ## A turn, end to end
 

@@ -19,7 +19,10 @@ in full.
 | **Watermark** | the caller-owned sequence marking what an agent has already been shown | [Transcript projection](Transcript-projection), [watermark](https://en.wikipedia.org/wiki/Watermark_%28data_synchronization%29) |
 | **Thread index** | a bounded, recency-ordered view of a desk's live threads | [Threads](Threads), [`threads/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/threads) |
 | **Responder ladder** | the deterministic rungs by which one message finds exactly one agent | [Responder ladder](Responder-ladder), [`responder/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/responder) |
-| **Hop limit** | the host-supplied, finite bound on how far a chain of mention-dispatched turns may run | [Responder ladder](Responder-ladder) |
+| **Hop limit** | the host-supplied, finite bound on how far a chain of mention-dispatched or referred turns may run | [Responder ladder](Responder-ladder) |
+| **Referral** | at most one child turn that may run on a desk other than the one that triggered it | [Cross-desk referral](Cross-desk-referral), [`referral/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/referral) |
+| **Return** | the one answer a referred turn carries back to the conversation that asked | [Cross-desk referral](Cross-desk-referral) |
+| **Correlation boundary** | what a desk is: its members share a transcript, so they share their errors, and averaging inside it cannot cancel them | [Cross-desk referral](Cross-desk-referral), [Benchmarks](Benchmarks#a-federation-of-desks) |
 
 ## The mechanics
 
@@ -61,12 +64,14 @@ in full.
 | **Correct %** | the share of all rooms, undecided ones included, that landed on the genuinely best option | [Benchmarks](Benchmarks) |
 | **ns/step** | one call to `step` over a live transcript, with participant time excluded | [Benchmarks](Benchmarks) |
 | **Live mode** | the same harness driving real agent CLIs, one process per authorized turn | [Benchmarks](Benchmarks) |
+| **Federation** | several desks deciding one question, each with a blind spot of its own, reachable only by referral | [Benchmarks](Benchmarks#a-federation-of-desks) |
+| **Stranded answer** | a referred answer that arrives after the desk that asked has already decided | [Cross-desk referral](Cross-desk-referral) |
 
 ## The boundaries
 
 | term | what it means here | see |
 | --- | --- | --- |
-| **Port** | a trait the host implements: `SessionLog`, `Selector`, or `MentionTurnQueue` | [Host integration](Host-integration) |
+| **Port** | a trait the host implements: `SessionLog`, `Selector`, `MentionTurnQueue`, or `ReferralQueue` | [Host integration](Host-integration) |
 | **Fold** | a pure reduction over arguments the caller already holds; every decision here is one | [fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29), [pure function](https://en.wikipedia.org/wiki/Pure_function) |
 | **Purity guard** | [`assert-pure.sh`](https://github.com/tinyhumansai/tinyhivemind/blob/main/.github/scripts/assert-pure.sh), which fails CI if a pure crate takes on a runtime, transport, or framework | [Development](Development) |
 | **Pointer bump** | the release mechanism: a consumer moves its submodule to a newer commit | [Host integration](Host-integration) |

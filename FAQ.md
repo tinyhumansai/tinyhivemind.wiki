@@ -3,7 +3,7 @@
 **Is this a framework?**
 
 No. There is no runtime to adopt, no executor to inherit, no trait object graph
-to fill in. It is three crates of folds plus three ports, and the widest of
+to fill in. It is three crates of folds plus four ports, and the widest of
 those ports has one method.
 
 **Is this actually a hive mind, or is that just branding?**

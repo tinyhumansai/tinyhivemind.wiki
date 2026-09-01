@@ -394,6 +394,57 @@ stably and `#pool` was inserted first. A tie is not a decision, and resolving
 it by arrival order hands the control a win it did not earn. `plurality` now
 returns nothing on a tie.
 
+## A federation of desks
+
+`--swarm` measures something the arms above cannot: several desks that *cannot
+read each other's transcripts*, deciding one question. See
+[Cross-desk referral](Cross-desk-referral) for the mechanism.
+
+The task changes shape to make the boundary cost something. Each desk overrates
+one option — a different one per desk — because its members read the same
+transcript and are wrong about the same thing. Within a desk that bias is
+invisible and averaging correlated error does not remove it; across desks the
+biases cancel. Three desks of four, 400 seeded federations:
+
+```text
+arm        correct  decided     turns  crossings
+siloed        0.2%        1      15.9        0.0
+swarm        77.5%      389      32.3       12.0
+pooled       74.5%      371      16.7        0.0
+merged       10.5%       96      33.8          —
+vote          4.0%      141      12.0          —
+```
+
+`siloed` is the same desks with referrals off, and it is not merely worse — it
+is destroyed. 1,199 of its 1,200 desk episodes reach a confident decision, and
+three confident desks disagreeing three ways produce no plurality at all. A
+federation of well-run rooms that cannot talk does not degrade gracefully.
+
+`merged` puts all twelve members on one desk with the whole budget, and scores
+10.5%: a larger room with three factions cannot assemble a majority quorum, so
+most episodes exhaust. *Removing* the boundary is not the fix, and costs the
+same turns as crossing it. `pooled` is the ceiling control — every desk handed
+every other's readings for free — and `swarm` matches it, so the protocol
+delivers essentially all of what the information is worth and what it costs is
+turns. At `--bias 0`, where no desk has a blind spot, every arm scores 100% and
+crossing buys nothing at twice the turns; that is why every knob in
+`ReferralPolicy::DEFAULT` is off.
+
+The largest effect measured is not in the library. A desk whose members share a
+bias reaches quorum inside its own **blind opening round**, so a fact arriving
+after that is one the desk has already voted past: asking before backing
+anything rather than after is the difference between failing outright and 77.5%.
+
+Five live runs against `claude -p --model sonnet` add what the simulation
+cannot. The mechanism works end to end with real agents, and in the best run a
+desk reached an answer no member of it could have reached alone by asking
+another desk for a number. But agents ignored the move entirely until it was
+placed *in* the marker list rather than above it, and one desk answered a
+question with its hypothesis instead of its evidence and exported the error
+intact. A protocol that moves messages does not by itself move evidence. Full
+write-up, sweeps and transcripts:
+[`docs/experiments/2026-09-02-federated-hidden-profile.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-02-federated-hidden-profile.md).
+
 ## Reproducing
 
 ```sh
@@ -404,6 +455,8 @@ cargo run --release -p tinyhivemind-hive --example bench -- --quorum 5        # 
 cargo run --release -p tinyhivemind-hive --example bench -- --no-blind        # the cascade
 cargo run --release -p tinyhivemind-hive --example bench -- --sweep           # the policy grid
 cargo run --release -p tinyhivemind-hive --example bench -- --trace           # one episode
+cargo run --release -p tinyhivemind-hive --example bench -- --swarm           # a federation
+cargo run --release -p tinyhivemind-hive --example bench -- --swarm --bias 0  # no blind spots
 cargo run --release -p tinyhivemind-hive --example bench -- \
   --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
   --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
@@ -423,7 +476,12 @@ numbers cannot tell you which.
 Nothing about real tasks, in the deterministic arms. One synthetic task with a
 known best option and independent errors is the friendliest possible case for
 aggregation. Real disagreements are correlated, and correlated errors are
-exactly what pooling cannot fix.
+exactly what pooling cannot fix — *within* the group that shares them. The
+federated arms above are the one place that limitation is measured rather than
+assumed, and they say what to do about it: pool across a boundary the
+correlation does not cross. They also say what not to expect, because two desks
+sharing a blind spot would confirm each other rather than correct each other,
+and that case is not measured anywhere here.
 
 The scenario runs above are a first step off that synthetic task and are not a
 substitute for it. Four live rooms are an existence proof that a hidden profile

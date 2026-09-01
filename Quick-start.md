@@ -84,7 +84,7 @@ and
 
 ## Next
 
-[Host integration](Host-integration) covers the three ports and what your
+[Host integration](Host-integration) covers the ports and what your
 application owes the library. [Responder ladder](Responder-ladder) covers how
 one message finds one agent. [Hive episodes](Hive-episodes) covers the
 mechanics, and [Further reading](Further-reading) covers where they came from.

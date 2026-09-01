@@ -28,6 +28,7 @@ shared transcript into one viewer's turn history.
 | `desk` | desk records and the borrowed overlay fold behind `DeskSet` |
 | `dispatch` | bounded selection of at most one mentioned child turn |
 | `mention` | mention parsing and pure routing choices |
+| `referral` | at most one child turn, which may run on another desk |
 | `roster` | borrowed agent and person identity snapshots |
 | `responder` | deterministic selection of one agent for one message |
 | `error` | the crate-wide `Error` and `Result` |
@@ -53,14 +54,16 @@ Everything that has to wait, expressed against ports a host implements.
 | `sharing` | continuous transcript sharing over a caller-owned watermark |
 | `responder` | the `Selector` port and model-assisted responder choice |
 | `dispatch` | the mention-dispatch edge and the `MentionTurnQueue` boundary |
+| `referral` | the cross-channel edge and the `ReferralQueue` boundary |
 | `briefing` | ephemeral team initialization, and typed per-turn context |
 
 It depends on the core crate and re-exports it, so a host takes one dependency
 instead of two and the types crossing the boundary are the same types rather
 than structural twins.
 
-Three ports, and nothing else, is the whole surface a host implements:
-`SessionLog`, `Selector`, and `MentionTurnQueue`.
+Four ports, and nothing else, is the whole surface a host implements:
+`SessionLog`, `Selector`, `MentionTurnQueue`, and — only if it wants agents to
+reach across channels — `ReferralQueue`.
 
 ## tinyhivemind-hive
 
