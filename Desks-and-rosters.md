@@ -1,6 +1,11 @@
 # Desks and rosters
 
-Two snapshots, both borrowed, both supplied by the host on the way in.
+Two snapshots, both borrowed, both supplied by the host on the way in. They
+live in
+[`src/roster/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/roster),
+[`src/desk/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/desk)
+and
+[`src/chat/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/chat).
 
 ## The roster
 

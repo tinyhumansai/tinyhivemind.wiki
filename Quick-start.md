@@ -1,6 +1,9 @@
 # Quick start
 
-Pin the repository as a submodule and take the crates as path dependencies.
+Pin the repository as a
+[submodule](https://en.wikipedia.org/wiki/Git#Submodules) and take the crates
+as path dependencies. [Host integration](Host-integration) covers what your
+application has to implement; the [Glossary](Glossary) covers the vocabulary.
 
 ```sh
 git submodule add https://github.com/tinyhumansai/tinyhivemind.git vendor/tinyhivemind
@@ -74,10 +77,14 @@ cargo run --release -p tinyhivemind-hive --example bench -- --trace
 ```
 
 The last one prints a single episode turn by turn, which is the fastest way to
-see what the protocol actually does.
+see what the protocol actually does. The examples are
+[`tinyhivemind-core/examples/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/examples)
+and
+[`tinyhivemind-hive/examples/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/examples).
 
 ## Next
 
 [Host integration](Host-integration) covers the three ports and what your
 application owes the library. [Responder ladder](Responder-ladder) covers how
-one message finds one agent.
+one message finds one agent. [Hive episodes](Hive-episodes) covers the
+mechanics, and [Further reading](Further-reading) covers where they came from.

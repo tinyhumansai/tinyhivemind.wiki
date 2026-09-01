@@ -12,10 +12,12 @@ resolves, against the current roster and desk set, to a typed target.
 | `Desk { id }` | the active members of one desk |
 | `Everyone` | the addressed desk, or the full active roster in General |
 
-Only `Agent` can start a turn. `direct_responder` walks the mentions in reading
-order and returns the first non-quiet mention of an active agent. A person, a
-desk, and an `@everyone` deliberately cannot, which is where the no-fan-out
-rule is enforced at the level of a name.
+Only `Agent` can start a turn. The grammar and its resolution live in
+[`src/mention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/mention).
+`direct_responder` walks the mentions in reading order and returns the first
+non-quiet mention of an active agent. A person, a desk, and an `@everyone`
+deliberately cannot, which is where the no-fan-out rule is enforced at the
+level of a name.
 
 ## Resolution
 

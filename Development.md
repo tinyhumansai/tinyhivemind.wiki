@@ -20,11 +20,11 @@ Plus the guards:
 .github/scripts/check-file-coverage.sh 90 coverage.json
 ```
 
-`assert-pure.sh` asserts that the pure crates took on no async runtime,
-transport, HTTP client, web framework, SQL client, git implementation, or
-`anyhow`. The enumerated list in that script is the source of truth, and it is
-not advisory: adding an exception to it in order to land a change is not an
-option.
+[`assert-pure.sh`](https://github.com/tinyhumansai/tinyhivemind/blob/main/.github/scripts/assert-pure.sh)
+asserts that the pure crates took on no async runtime, transport, HTTP client,
+web framework, SQL client, git implementation, or `anyhow`. The enumerated list
+in that script is the source of truth, and it is not advisory: adding an
+exception to it in order to land a change is not an option.
 
 Every source file must hold at least 90% line coverage.
 
@@ -44,9 +44,8 @@ cargo run --release -p tinyhivemind-hive --example bench -- --trace
 
 One directory per crate under `crates/`, one directory per feature area under
 each crate's `src/`. A module root explains the module, wires its pieces, and
-exposes the smallest useful API. Substantial type definitions go in
-`types.rs`, module-local unit tests in `test.rs`, wired from the bottom of the
-module root:
+exposes the smallest useful API. Substantial type definitions go in `types.rs`,
+module-local unit tests in `test.rs`, wired from the bottom of the module root:
 
 ```rust
 #[cfg(test)]
@@ -62,9 +61,9 @@ it up by existing.
 
 ## Testing
 
-Unit tests may touch private items. Integration tests in `crates/<crate>/tests/`
-exercise only the public API, and they are the regression suite for the crate's
-contract.
+Unit tests may touch private items. Integration tests in
+`crates/<crate>/tests/` exercise only the public API, and they are the
+regression suite for the crate's contract.
 
 Payload types pin their serde representation in a unit test, because that
 representation is the wire form. A host and a module that disagree about a
@@ -113,16 +112,18 @@ Keep commits small enough that each one builds on its own, and avoid mixing
 formatting, refactors, and behaviour changes unless they are genuinely
 inseparable.
 
-Open pull requests ready for review rather than as drafts. A pull request
-summarizes what changed and why, calls out public API or behaviour changes
-explicitly or states "None", lists the validation commands actually run with
-their outcomes, links the related issue, and includes updated tests, docs, and
-examples in the same change.
+Open pull requests ready for review rather than as drafts. The
+[template](https://github.com/tinyhumansai/tinyhivemind/blob/main/.github/PULL_REQUEST_TEMPLATE.md)
+encodes the checklist. A pull request summarizes what changed and why, calls
+out public API or behaviour changes explicitly or states "None", lists the
+validation commands actually run with their outcomes, links the related issue,
+and includes updated tests, docs, and examples in the same change.
 
 Address review feedback by fixing it, and reply on each thread describing what
 changed. Do not resolve a thread whose feedback you have not addressed or
 explicitly declined with a reason.
 
-`AGENTS.md` in the repository root is the full working agreement for humans and
-coding agents alike. `CLAUDE.md` is a symlink to it, so every agent reads the
-same file.
+[`AGENTS.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/AGENTS.md)
+in the repository root is the full working agreement for humans and coding
+agents alike. `CLAUDE.md` is a symlink to it, so every agent reads the same
+file.

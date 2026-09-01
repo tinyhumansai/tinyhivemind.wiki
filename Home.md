@@ -9,10 +9,16 @@ other than running out of members, and nothing to say afterwards about why the
 group chose what it chose.
 
 Colonies solve exactly that problem with no leader and no shared memory, and
-the mechanisms they use have names. This library implements them: stigmergic
-traces, pheromone decay, quorum sensing, cross-inhibition, and response
-thresholds, all as fixed-point integer folds over a transcript the host already
-owns.
+the mechanisms they use have names. This library implements them:
+[stigmergic](https://en.wikipedia.org/wiki/Stigmergy) traces,
+[pheromone](https://en.wikipedia.org/wiki/Pheromone) decay,
+[quorum sensing](https://en.wikipedia.org/wiki/Quorum_sensing),
+[cross-inhibition](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29), and
+[response thresholds](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects),
+all as [fixed-point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic)
+integer [folds](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29)
+over a transcript the host already owns. [Further reading](Further-reading) has
+the sources; the [Glossary](Glossary) has the vocabulary.
 
 It is a Rust workspace of three crates, with no storage, no HTTP, and no async
 runtime. Your host owns the log. tinyhivemind answers questions about it.
@@ -40,6 +46,7 @@ does not replay exactly.
 - [Hive episodes](Hive-episodes)
 - [Trace grammar](Trace-grammar)
 - [Episode policy](Episode-policy)
+- [Further reading](Further-reading)
 
 ## The floor those mechanics run on
 
@@ -73,7 +80,11 @@ responder answering alone, which is how most systems behave today, reaches
 
 [Benchmarks](Benchmarks) has the tables behind that, the two bounds on the
 quorum threshold, what happens without the blind opening round, and a section
-on what none of it shows.
+on what none of it shows. The `vote` row is
+[self-consistency](https://arxiv.org/abs/2203.11171) at a matched budget, which
+is the control
+[Condorcet's jury theorem](https://en.wikipedia.org/wiki/Condorcet%27s_jury_theorem)
+says should be hard to beat.
 
 ## One rule worth stating up front
 

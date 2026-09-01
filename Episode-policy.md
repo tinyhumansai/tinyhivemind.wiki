@@ -26,11 +26,13 @@ EpisodePolicy::DEFAULT = EpisodePolicy {
 };
 ```
 
-The budget is deliberately small. Conformity in a group of language models
-rises with interaction time, so a long episode buys correlated error rather
-than better judgement.
+The budget is small for a reason with a name:
+[conformity](https://en.wikipedia.org/wiki/Asch_conformity_experiments) rises
+with interaction time, so a long episode buys correlated error rather than
+better judgement.
 
-The salience weights follow a memory-stream retrieval score. Where that
+The salience weights follow the memory-stream retrieval score from
+[Generative Agents](https://arxiv.org/abs/2304.03442). Where that
 implementation's paper and its code disagree, these follow the code, and decay
 is applied by rank in sequence rather than by elapsed time, which is what that
 implementation did and what a transcript with no clock can support.
@@ -46,16 +48,17 @@ bound on each side. Five members, 5000 rooms, everything else held constant:
 | 3 of 5, smallest majority | 0 | 29 | 99.4 | 82.1 |
 | 5 of 5, unanimity | 0 | 2092 | 58.2 | 55.2 |
 
-Below a majority, rooms deadlock. Five members can put two grounded supporters
-behind each of two options, and an episode where two options both carry is
-deadlocked by definition. No amount of further support resolves it, because
-both stay above the line. Requiring a majority makes that state unreachable and
-the deadlock rate falls to zero.
+Below a majority, rooms [deadlock](https://en.wikipedia.org/wiki/Deadlock).
+Five members can put two grounded supporters behind each of two options, and an
+episode where two options both carry is deadlocked by definition. No amount of
+further support resolves it, because both stay above the line. Requiring a
+majority makes that state unreachable and the deadlock rate falls to zero.
 
-At unanimity, rooms cannot finish. Cross-inhibition removes a silenced advocate
-from a topic's supporter set and does not put them back, so a single grounded
-`!object` makes quorum unreachable for the rest of the episode. Two in five
-episodes then spend the whole budget without deciding.
+At unanimity, rooms cannot finish.
+[Cross-inhibition](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29)
+removes a silenced advocate from a topic's supporter set and does not put them
+back, so a single grounded `!object` makes quorum unreachable for the rest of
+the episode. Two in five episodes then spend the whole budget without deciding.
 
 So: a majority of the desk, and never the whole of it.
 
@@ -96,8 +99,12 @@ Five members, 5000 rooms:
 | full visibility | 100.0 | 58.0 |
 
 With full visibility from the first turn the room cascades onto whatever was
-proposed first and lands level with a single agent. That is an information
-cascade, and `Visibility::Blind` is what prevents it.
+proposed first and lands level with a single agent. That is an
+[information cascade](https://en.wikipedia.org/wiki/Information_cascade), and
+`Visibility::Blind` is what prevents it.
+[Condorcet's jury theorem](https://en.wikipedia.org/wiki/Condorcet%27s_jury_theorem)
+is the formal reason it matters: pooling beats an individual only while the
+individuals are independent.
 
 ## Sweeping it yourself
 
@@ -107,4 +114,7 @@ cargo run --release -p tinyhivemind-hive --example bench -- --sweep
 
 The grid is swept relative to desk size rather than in absolute numbers, since
 both consequential settings scale with the room. [Benchmarks](Benchmarks) has
-the rest.
+the rest, [Hive episodes](Hive-episodes) has what each setting acts on, and
+[Further reading](Further-reading) has where the mechanisms come from. The
+implementation is
+[`src/episode/types.rs`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/src/episode/types.rs).

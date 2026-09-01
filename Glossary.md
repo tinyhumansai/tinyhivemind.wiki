@@ -1,0 +1,68 @@
+# Glossary
+
+Every term this wiki uses, what it means here, where it is implemented, and
+where the idea comes from. [Further reading](Further-reading) has the sources
+in full.
+
+## The room
+
+| term | what it means here | see |
+| --- | --- | --- |
+| **Desk** | a group conversation with an ordered member list, declared in a blueprint and merged with operator overlays | [Desks and rosters](Desks-and-rosters), [`desk/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/desk) |
+| **Roster** | a borrowed snapshot of the agents and people present | [Desks and rosters](Desks-and-rosters), [`roster/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/roster) |
+| **Lead** | the first member of a desk who has not been retired | [Desks and rosters](Desks-and-rosters) |
+| **General** | the default desk, which has four stored spellings and one identity | [Desks and rosters](Desks-and-rosters), [`chat/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/chat) |
+| **Mention** | an `@` span resolved against the live roster and desks into a typed target | [Mentions](Mentions), [`mention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/mention) |
+| **Quiet mention** | a mention left visible in the text but not acted on, usually because its target is stale | [Mentions](Mentions) |
+| **Projection** | the fold from a shared multi-speaker transcript into one viewer's history | [Transcript projection](Transcript-projection), [`session/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/session) |
+| **Attribution** | carrying the author and their label on every projected message, so an agent never reads a peer's words as its own | [Transcript projection](Transcript-projection) |
+| **Watermark** | the caller-owned sequence marking what an agent has already been shown | [Transcript projection](Transcript-projection), [watermark](https://en.wikipedia.org/wiki/Watermark_%28data_synchronization%29) |
+| **Thread index** | a bounded, recency-ordered view of a desk's live threads | [Threads](Threads), [`threads/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/threads) |
+| **Responder ladder** | the deterministic rungs by which one message finds exactly one agent | [Responder ladder](Responder-ladder), [`responder/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/responder) |
+| **Hop limit** | the host-supplied, finite bound on how far a chain of mention-dispatched turns may run | [Responder ladder](Responder-ladder) |
+
+## The mechanics
+
+| term | what it means here | where it comes from |
+| --- | --- | --- |
+| **Stigmergy** | coordination through traces in a shared medium, never through messages between agents; the transcript is the medium | [Stigmergy](https://en.wikipedia.org/wiki/Stigmergy), [Grassé 1959](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9) · [Trace grammar](Trace-grammar) |
+| **Trace** | one typed deposit read out of a marker line: propose, support, object, evidence, question, or commit | [Trace grammar](Trace-grammar), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
+| **Topic** | a proposal identity that support and objection attach to, written `#name` | [Trace grammar](Trace-grammar) |
+| **Grounded** | support that cites a message; ungrounded support joins neither the supporter set nor the weight | [Hive episodes](Hive-episodes) |
+| **Salience** | a trace's pull on the room's attention: decaying recency, plus importance, plus caller-supplied relevance | [Generative Agents](https://arxiv.org/abs/2304.03442) · [`salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/salience) |
+| **Decay** | the exponential half-life on recency, without which the first speaker holds the floor forever | [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay), [pheromone](https://en.wikipedia.org/wiki/Pheromone) |
+| **Quorum** | the number of distinct grounded supporters inside a window that makes a topic carry | [Quorum sensing](https://en.wikipedia.org/wiki/Quorum_sensing), [honeybee swarms](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29) · [Episode policy](Episode-policy) |
+| **Window** | how many sequences back support still counts | [Episode policy](Episode-policy) |
+| **Standing** | where one topic stands: its supporters, its silenced advocates, and its weight | [`quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum) |
+| **Cross-inhibition** | an objection that silences the advocate of a message rather than debiting the option | [honeybee stop signals](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29), [lateral inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition) · [Hive episodes](Hive-episodes) |
+| **Attention market** | every eligible member bids, and the highest bid takes the floor | [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture), [arg max](https://en.wikipedia.org/wiki/Arg_max) |
+| **Response threshold** | the private bar a member's urge must clear before it bids at all | [task allocation in social insects](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects) |
+| **Dominance cap** | the share of grounded, surviving contributions above which a member is damped | [collective intelligence factor](https://doi.org/10.1126/science.1193147) |
+| **Repetition cap** | the number of distinct supporters after which restating a topic scores nothing | [Why multi-agent systems fail](https://arxiv.org/abs/2503.13657) |
+| **Blind round** | an opening round in which peer messages are hidden, so first positions form independently | [Information cascade](https://en.wikipedia.org/wiki/Information_cascade) · [Episode policy](Episode-policy) |
+| **Episode** | one bounded deliberation, from the opening watermark to a named termination | [Hive episodes](Hive-episodes), [`episode/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/episode) |
+| **Phase** | `Deliberate` or `Commit`; the transition is one way | [Hive episodes](Hive-episodes) |
+| **Converged** | one topic carried and the room recorded it | [Hive episodes](Hive-episodes) |
+| **Deadlocked** | two or more topics carried and nobody can break the tie | [Deadlock](https://en.wikipedia.org/wiki/Deadlock) · [Episode policy](Episode-policy) |
+| **Exhausted** | the turn budget ran out before anything carried | [Episode policy](Episode-policy) |
+| **Idle** | nobody's urge cleared their threshold | [Hive episodes](Hive-episodes) |
+
+## The benchmark
+
+| term | what it means here | see |
+| --- | --- | --- |
+| **Arm** | one policy being scored: `ladder`, `vote`, `hive`, or `hive+` | [Benchmarks](Benchmarks) |
+| **Matched-budget control** | `vote`, given the whole turn budget, deciding by plurality with nobody seeing anybody | [self-consistency](https://arxiv.org/abs/2203.11171), [plurality](https://en.wikipedia.org/wiki/Plurality_%28voting%29) |
+| **Decided %** | the share of rooms that terminated with a topic carried | [Benchmarks](Benchmarks) |
+| **Correct %** | the share of all rooms, undecided ones included, that landed on the genuinely best option | [Benchmarks](Benchmarks) |
+| **ns/step** | one call to `step` over a live transcript, with participant time excluded | [Benchmarks](Benchmarks) |
+| **Live mode** | the same harness driving real agent CLIs, one process per authorized turn | [Benchmarks](Benchmarks) |
+
+## The boundaries
+
+| term | what it means here | see |
+| --- | --- | --- |
+| **Port** | a trait the host implements: `SessionLog`, `Selector`, or `MentionTurnQueue` | [Host integration](Host-integration) |
+| **Fold** | a pure reduction over arguments the caller already holds; every decision here is one | [fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29), [pure function](https://en.wikipedia.org/wiki/Pure_function) |
+| **Purity guard** | [`assert-pure.sh`](https://github.com/tinyhumansai/tinyhivemind/blob/main/.github/scripts/assert-pure.sh), which fails CI if a pure crate takes on a runtime, transport, or framework | [Development](Development) |
+| **Pointer bump** | the release mechanism: a consumer moves its submodule to a newer commit | [Host integration](Host-integration) |

@@ -5,7 +5,10 @@ is how that is decided, and every rung of it is deterministic except one, which
 is optional and has a deterministic fallback.
 
 `responder_plan` returns either a decision or a bounded selector request. It
-never dispatches a turn.
+never dispatches a turn. The pure half lives in
+[`tinyhivemind-core/src/responder/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/responder),
+the waiting half in
+[`tinyhivemind/src/responder/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/responder).
 
 ## The rungs
 
@@ -54,11 +57,11 @@ agent ends up answering.
 The one place an agent's own reply can start another turn, and the place where
 a hive mind would ordinarily turn into an unbounded cascade.
 
-`mention_dispatch` looks at a committed agent reply and decides whether it may
-enqueue exactly one mentioned agent. Evaluation is fail closed. Once the first
-reading-order, non-quiet direct agent mention is found, a self-mention or an
-inactive target stops the decision there. It does not go looking for a second
-candidate.
+[`mention_dispatch`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/dispatch)
+looks at a committed agent reply and decides whether it may enqueue exactly one
+mentioned agent. Evaluation is fail closed. Once the first reading-order,
+non-quiet direct agent mention is found, a self-mention or an inactive target
+stops the decision there. It does not go looking for a second candidate.
 
 Refusals are typed rather than silent: `Disabled`, `HopLimitReached`,
 `SourceInactive`, and the target-side reasons.
@@ -86,6 +89,7 @@ turn. A duplicate returns `Already`. An expected live rejection returns
 `Refused`. A rollback must leave neither an idempotency record nor a child
 turn.
 
-This port is the only idempotency boundary in the system. `tinyhivemind` owns no
-journal, and it does not retry a failure or a refusal. A no-dispatch decision
-calls the queue zero times; a one-target decision calls it exactly once.
+This port is the only [idempotency](https://en.wikipedia.org/wiki/Idempotence)
+boundary in the system. `tinyhivemind` owns no journal, and it does not retry a
+failure or a refusal. A no-dispatch decision calls the queue zero times; a
+one-target decision calls it exactly once.

@@ -21,4 +21,8 @@
 **Working on it**
 - [Host integration](Host-integration)
 - [Development](Development)
+
+**Reference**
+- [Glossary](Glossary)
+- [Further reading](Further-reading)
 - [FAQ](FAQ)

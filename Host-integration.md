@@ -57,14 +57,15 @@ pub trait MentionTurnQueue: Send + Sync {
 }
 ```
 
-This is the only idempotency boundary in the system, and the contract is the
-strictest of the three. One atomic transaction keyed by the bound conversation
-plus `request.key.trigger_sequence`. Inside it, re-read the stored committed
-agent reply and verify its source, content, conversation and sequence;
-revalidate live feature policy, authorization and target availability; then
-durably enqueue at most one child turn. Return `Already` for a duplicate and
-`Refused` for an expected live rejection. A rollback must leave neither an
-idempotency record nor a child turn.
+This is the only [idempotency](https://en.wikipedia.org/wiki/Idempotence)
+boundary in the system, and the contract is the strictest of the three. One
+atomic transaction keyed by the bound conversation plus
+`request.key.trigger_sequence`. Inside it, re-read the stored committed agent
+reply and verify its source, content, conversation and sequence; revalidate
+live feature policy, authorization and target availability; then durably
+enqueue at most one child turn. Return `Already` for a duplicate and `Refused`
+for an expected live rejection. A rollback must leave neither an idempotency
+record nor a child turn.
 
 The library owns no journal and does not retry a failure or a refusal.
 
@@ -74,7 +75,9 @@ The library owns no journal and does not retry a failure or a refusal.
 that models split a topic across two names, restate their own last line,
 `!commit` during deliberation, and drop the `#` sigil. Every one of those is
 fixed in the prompt, and each fix is a host obligation. See
-[Trace grammar](Trace-grammar) for the four and what to do about them.
+[Trace grammar](Trace-grammar) for the four and what to do about them, and the
+[taxonomy of multi-agent failures](https://arxiv.org/abs/2503.13657) for how
+ordinary they are.
 
 **Committing state.** `EpisodeState` and `SharingState` are returned, never
 applied. Commit after the turn is durably appended, so a crash leaves the
@@ -89,15 +92,15 @@ adds no hidden ceiling of its own.
 1. A message lands. You journal it.
 2. `resolve` reads its mentions against the current roster and desk set.
 3. `responder_plan` returns a decision, or a selector request with a
-   deterministic fallback.
+deterministic fallback.
 4. If it returned a request, call your `Selector` once and run the output
-   through `accept_selection`.
+through `accept_selection`.
 5. `prepare_delta` tells you what the chosen agent has not yet seen, or asks
-   for a full re-initialization with a named reason.
+for a full re-initialization with a named reason.
 6. The agent takes its turn. You append the reply.
 7. Commit the sharing state.
 8. If mention dispatch is enabled, `dispatch_mention` decides whether that
-   reply may enqueue exactly one more turn, and calls your queue at most once.
+reply may enqueue exactly one more turn, and calls your queue at most once.
 
 For a deliberating room, steps 3 and 5 are replaced by a single `step` call
 that returns the authorized turn along with the state to commit at step 7. See

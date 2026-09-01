@@ -1,9 +1,13 @@
 # Trace grammar
 
-Coordination in `tinyhivemind-hive` is stigmergic in Grassé's sense: work
+Coordination in `tinyhivemind-hive` is
+[stigmergic](https://en.wikipedia.org/wiki/Stigmergy) in
+[Grassé](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9)'s sense: work
 leaves a trace in a shared medium, and the trace is the stimulus for the next
 piece of work. The transcript is the medium. No agent addresses another, and
-nothing in the `trace` module dispatches anything.
+nothing in
+[`src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace)
+dispatches anything.
 
 ## One marker line
 
@@ -35,8 +39,10 @@ leading.
 | `commit` | records the decision after quorum |
 
 Note what `object` does. It names a message, not a topic, and it removes that
-message's author from the supporter set of the topic they were advocating. See
-[Episode policy](Episode-policy) for why that asymmetry is load bearing.
+message's author from the supporter set of the topic they were advocating. That
+is [cross-inhibition](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29),
+and [Episode policy](Episode-policy) has the numbers on why the asymmetry is
+load bearing.
 
 ## Reading
 
@@ -59,14 +65,16 @@ discarded in favour of what the body actually says, and a repeated offset is
 rejected rather than selecting the same trace twice.
 
 `TRACE_CAP` is 16. A body depositing more keeps the first sixteen in reading
-order, for the same reason `MENTION_CAP` exists: one message must not be able
-to grow the fold without limit.
+order, for the same reason [`MENTION_CAP`](Mentions) exists: one message must
+not be able to grow the fold without limit.
 
 ## What real models get wrong
 
 Running the grammar against live agent CLIs surfaced four failures the
 simulation could not reach, and every one of them is a host obligation rather
-than something the library can impose.
+than something the library can impose. Three of the four appear in the
+[published taxonomy of multi-agent failures](https://arxiv.org/abs/2503.13657)
+as well.
 
 Models coin two names for one idea, so support splits across `#rollout` and
 `#rollout-strategy` and never adds up to a quorum. The fix is a prompt that

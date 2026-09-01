@@ -64,10 +64,15 @@ Three ports, and nothing else, is the whole surface a host implements:
 
 ## tinyhivemind-hive
 
-The swarm mechanisms. It answers a different question from the other two: not
-who responds to this message, but how a room of agents reaches a decision at
-all. Stigmergic traces, decaying salience, quorum sensing, cross-inhibition,
-and a response-threshold bid for the floor.
+The [swarm](https://en.wikipedia.org/wiki/Swarm_intelligence) mechanisms. It
+answers a different question from the other two: not who responds to this
+message, but how a room of agents reaches a decision at all.
+[Stigmergic](https://en.wikipedia.org/wiki/Stigmergy) traces, decaying
+salience, [quorum sensing](https://en.wikipedia.org/wiki/Quorum_sensing),
+[cross-inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition), and a
+[response-threshold](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects)
+bid for the floor. [Further reading](Further-reading) traces each one to its
+source.
 
 | module | what it holds |
 | --- | --- |
@@ -78,27 +83,17 @@ and a response-threshold bid for the floor.
 | `episode` | the state machine and the visibility filter |
 
 It defines no port. An episode is `step(state, transcript, roster, desks,
-policy) -> HiveStep`, a fold over arguments the caller already holds, and the
-host does its waiting through the three ports it already implements. All
-arithmetic in it is fixed-point integer, so every payload derives `Eq` and
-every fold reproduces.
+policy) -> HiveStep`, a
+[fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29) over
+arguments the caller already holds, and the host does its waiting through the
+three ports it already implements. All arithmetic in it is
+[fixed-point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) integer, so
+every payload derives `Eq` and every fold reproduces.
 
 See [Hive episodes](Hive-episodes).
 
-## What this repository will not grow
+## Out of scope
 
-**A second journal.** Messages are addressed by sequence number across surfaces
-the host owns, including reactions, board cards, and run rows. A second
-append-only log could not be kept consistent with the first, so there is not
-one.
-
-**Host types.** Nothing here may name a type from a consuming application. A
-snapshot or a borrowed view crosses the boundary. A callback into the host does
-not, because a callback seam is exactly how the original layering problem grew.
-
-**Fan-out.** One message, one turn. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
-
-**Releases.** Every crate is `publish = false`. A consumer pins the repository
-as a submodule and takes the crates as path dependencies, so the pinned commit
-is the version and a tag would be a weaker second name for it.
+No second journal, no host types, no fan-out, no releases. See
+[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md)
+for the fan-out argument and [FAQ](FAQ) for the rest.

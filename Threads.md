@@ -22,15 +22,16 @@ newest first, so it happens inside the projection where both are available.
 Two rules follow from the bounded scan:
 
 - A reply whose parent is itself a reply is a thread interior and is never
-  promoted.
+promoted.
 - A reply whose parent fell outside the scan cannot be shown to belong to a
-  root, so it is dropped rather than flattened into the channel.
+root, so it is dropped rather than flattened into the channel.
 
 The sharing delta keeps the narrower roots-only rule, because it decides row by
 row and the promotion needs the whole slice. A first reply reaches an agent on
 the next re-seed rather than the next tick.
 
-See [`docs/specs/thread-scoped-conversations.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/thread-scoped-conversations.md).
+See
+[`docs/specs/thread-scoped-conversations.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/thread-scoped-conversations.md).
 
 ## The thread index
 
@@ -40,7 +41,9 @@ a recency bound over rows, so a thread quiet for a page is invisible even when
 it is the one that matters.
 
 The index answers the question directly: the roots in this desk, what each one
-opened with, how much reply traffic it drew, and when it was last touched.
+opened with, how much reply traffic it drew, and when it was last touched. It
+lives in
+[`src/threads/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/threads).
 
 ```rust
 pub struct ThreadLine {
@@ -106,8 +109,8 @@ order.
 
 Both are carried beside the operator's message and never appended to it, so
 nothing downstream has to cut them back off before reasoning about what was
-actually asked. Both also stay separate from
-`SessionInitialization::history`, which is the log and only the log.
+actually asked. Both also stay separate from `SessionInitialization::history`,
+which is the log and only the log.
 
 ```rust
 pub struct SessionInitialization {

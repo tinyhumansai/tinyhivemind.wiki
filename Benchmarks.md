@@ -10,7 +10,9 @@ cargo run --release -p tinyhivemind-hive --example bench
 ```
 
 The harness itself is documented next to the code, in
-[`crates/tinyhivemind-hive/examples/bench/README.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/bench/README.md).
+[`crates/tinyhivemind-hive/examples/bench/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/examples/bench).
+[Episode policy](Episode-policy) is the tuning guide these numbers produced,
+and [Further reading](Further-reading) has the literature they sit against.
 
 ## Summary
 
@@ -60,16 +62,18 @@ Every arm decides the same rooms from the same private evaluations.
 | arm | what it is | turns |
 | --- | --- | --- |
 | `ladder` | `responder_plan` selects one responder off the real ladder, selector rung included and validated through `accept_selection`, and that agent answers alone | 1 |
-| `vote` | independent answers decided by plurality, nobody seeing anybody: self-consistency at a matched budget | the whole budget |
+| `vote` | independent answers decided by [plurality](https://en.wikipedia.org/wiki/Plurality_%28voting%29), nobody seeing anybody: [self-consistency](https://arxiv.org/abs/2203.11171) at a matched budget | the whole budget |
 | `hive` | a deliberation episode at `EpisodePolicy::DEFAULT` | up to the budget |
 | `hive+` | the same, at the tuned policy | up to the budget |
 
-`vote` is the honest control. A multi-agent result without one is close to
-meaningless, because the multi-agent arm has usually just spent more compute.
-It is given the whole budget, which is more turns than the deliberation
-actually spends, though with deterministic participants it saturates at one
-distinct answer per member, which is exactly what self-consistency does with a
-deterministic sampler.
+`vote` is the honest control, and
+[Condorcet's jury theorem](https://en.wikipedia.org/wiki/Condorcet%27s_jury_theorem)
+is the reason it is a strong one. A multi-agent result without such a control
+is close to meaningless, because the multi-agent arm has usually just spent
+more compute. It is given the whole budget, which is more turns than the
+deliberation actually spends, though with deterministic participants it
+saturates at one distinct answer per member, which is exactly what
+self-consistency does with a deterministic sampler.
 
 Correctness is scored over the whole sample, including episodes that decided
 nothing. An arm cannot buy accuracy by declining to answer.
@@ -88,11 +92,11 @@ policy:
 | 3 of 5, smallest majority | 0 | 29 | 99.4 | 82.1 |
 | 5 of 5, unanimity | 0 | 2092 | 58.2 | 55.2 |
 
-Below a majority, rooms deadlock. Five members can put two grounded supporters
-behind each of two options, and an episode in which two options both carry is
-deadlocked by definition: no amount of further support resolves it, because
-both stay above the line. Requiring a majority makes that state unreachable and
-the deadlock rate falls to zero.
+Below a majority, rooms [deadlock](https://en.wikipedia.org/wiki/Deadlock).
+Five members can put two grounded supporters behind each of two options, and an
+episode in which two options both carry is deadlocked by definition: no amount
+of further support resolves it, because both stay above the line. Requiring a
+majority makes that state unreachable and the deadlock rate falls to zero.
 
 At unanimity, rooms cannot finish. Cross-inhibition removes a silenced advocate
 from a topic's supporter set and does not put them back, so a single grounded
@@ -133,9 +137,10 @@ Turning it off, five members, 5000 rooms:
 | full visibility | 100.0 | 58.0 |
 
 With full visibility from the first turn the room cascades onto whatever was
-proposed first and lands level with a single agent. That is an information
-cascade, and `Visibility::Blind` is what prevents it, bought as a filter on the
-projection rather than as concurrency. See
+proposed first and lands level with a single agent. That is an
+[information cascade](https://en.wikipedia.org/wiki/Information_cascade), and
+`Visibility::Blind` is what prevents it, bought as a filter on the projection
+rather than as concurrency. See
 [ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
 
 ### Across desk sizes
@@ -224,7 +229,8 @@ cargo run --release -p tinyhivemind-hive --example bench -- --trace           # 
 ```
 
 CI runs `cargo run -p tinyhivemind-hive --example bench -- --episodes 25`, so
-the harness cannot rot. Live mode is not in CI and needs a configured agent CLI.
+the harness cannot rot. Live mode is not in CI and needs a configured agent
+CLI.
 
 ## What this does not show
 
@@ -237,9 +243,11 @@ independent errors is the friendliest possible case for aggregation. Real
 disagreements are correlated, and correlated errors are exactly what pooling
 cannot fix.
 
-Nothing about long rooms. Conformity in a group of language models rises with
-interaction time. The budgets here are small on purpose, and a longer episode
-should be expected to buy correlated error rather than better judgement.
+Nothing about long rooms.
+[Conformity](https://en.wikipedia.org/wiki/Asch_conformity_experiments) in a
+group of language models rises with interaction time. The budgets here are
+small on purpose, and a longer episode should be expected to buy correlated
+error rather than better judgement.
 
 `tinyhivemind-hive` is a protocol for bounded deliberation with an auditable
 termination reason. That is the whole claim.

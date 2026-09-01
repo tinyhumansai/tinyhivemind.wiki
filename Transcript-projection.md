@@ -28,7 +28,8 @@ not rewrite history.
 
 ## The paging walk
 
-The host owns the log and lends it through one port:
+The host owns the log and lends it through one port, implemented in
+[`src/session/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/session):
 
 ```rust
 pub trait SessionLog: Send + Sync {
@@ -69,7 +70,10 @@ different chat. An agent taking two consecutive turns in one thread therefore
 missed a peer's reply that landed between them, which on a shared desk is most
 of the point.
 
-`sharing` replaces that gate with a watermark the caller owns.
+[`sharing`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/sharing)
+replaces that gate with a
+[watermark](https://en.wikipedia.org/wiki/Watermark_%28data_synchronization%29)
+the caller owns.
 
 ```rust
 let mut state = initialized_state(conversation, watermark);
@@ -90,6 +94,7 @@ back to a full re-seed should know which of these happened.
 | `WatermarkUnavailable` | the host log ended before reaching the watermark |
 
 State is returned, never applied. The caller commits it after the turn is
-durably appended, so a crash between the two leaves the watermark behind rather
-than ahead. `note_present` records a later row the host already accepted
-without moving the watermark, bounded by `PRESENT_SET_LIMIT` at 64.
+durably appended, so a crash between the two leaves the
+[watermark](https://en.wikipedia.org/wiki/Watermark_%28data_synchronization%29)
+behind rather than ahead. `note_present` records a later row the host already
+accepted without moving the watermark, bounded by `PRESENT_SET_LIMIT` at 64.

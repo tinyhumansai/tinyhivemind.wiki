@@ -8,15 +8,23 @@ those ports has one method.
 
 **Is this actually a hive mind, or is that just branding?**
 
-The mechanisms are the literal ones. Stigmergy is Grassé's: a deposit in a
-shared medium is the stimulus for the next unit of work, and no agent addresses
-another. Salience decays exponentially the way trail pheromone evaporates.
-Quorum sensing counts distinct grounded supporters inside a window rather than
-scoring an option, which is how a honeybee swarm settles a nest site.
-Cross-inhibition silences an advocate rather than debiting an option, which is
-the swarm's stop signal. The bid for the floor is the response-threshold model
-of division of labour, which is also Pandemonium's decision demon from the
-other direction.
+The mechanisms are the literal ones.
+[Stigmergy](https://en.wikipedia.org/wiki/Stigmergy) is
+[Grassé](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9)'s: a deposit in
+a shared medium is the stimulus for the next unit of work, and no agent
+addresses another. Salience
+[decays exponentially](https://en.wikipedia.org/wiki/Exponential_decay) the way
+trail [pheromone](https://en.wikipedia.org/wiki/Pheromone) evaporates.
+[Quorum sensing](https://en.wikipedia.org/wiki/Quorum_sensing) counts distinct
+grounded supporters inside a window rather than scoring an option, which is how
+a [honeybee swarm](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29)
+settles a nest site. Cross-inhibition silences an advocate rather than debiting
+an option, which is the swarm's stop signal. The bid for the floor is the
+[response-threshold](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects)
+model of division of labour, which is also
+[Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture)'s
+decision demon from the other direction. [Further reading](Further-reading) has
+the sources.
 
 What it is not is an emergent-intelligence claim. See the question below about
 whether a room gives better answers.
@@ -29,7 +37,8 @@ with no approval anywhere in sight. `HiveStep::Speak` carries exactly one
 type invariant.
 
 There is also an empirical reason. Sparse communication topologies match or
-beat fully connected ones in multi-agent debate at much lower cost, and
+beat fully connected ones in
+[multi-agent debate](https://arxiv.org/abs/2305.14325) at much lower cost, and
 parallel fan-out wins only on genuinely decomposable work. The one thing
 fan-out buys that matters here is independence, and that is bought as
 `Visibility::Blind`, a filter on the projection, for the cost of a flag. See
@@ -40,8 +49,9 @@ fan-out buys that matters here is independence, and that is bought as
 That is not a claim this repository makes. Almost every positive multi-agent
 result in the literature is confounded by compute: the multi-agent arm just
 spent more. The benchmark here includes the control that settles it, an
-independent vote at a matched budget, and the deliberation beats it by 1.2 to
-3.2 points across desk sizes while spending about half the turns.
+[independent vote at a matched budget](https://arxiv.org/abs/2203.11171), and
+the deliberation beats it by 1.2 to 3.2 points across desk sizes while spending
+about half the turns.
 
 That is a real margin, and it is a small one. What the protocol reliably
 provides is a bounded episode that terminates for a reason you can audit. See
@@ -58,8 +68,9 @@ through `SessionLog` and keeps ownership of it.
 **Why no floating point in the hive crate?**
 
 So every payload derives `Eq` and every fold reproduces exactly. Scores are
-fixed point in thousandths. A deliberation you cannot replay is a deliberation
-you cannot audit.
+[fixed point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) in
+thousandths. A deliberation you cannot replay is a deliberation you cannot
+audit.
 
 **Can I use just the pure part?**
 
@@ -76,11 +87,11 @@ second name for the commit you already pinned. See
 
 **What quorum threshold should I use?**
 
-A majority of the desk, and never the whole of it:
-`min(agents / 2 + 1, agents - 1)`. Below a majority, rooms deadlock because two
-options can both carry. At unanimity, one grounded objection makes quorum
-unreachable for the rest of the episode. [Episode policy](Episode-policy) has
-the numbers on both.
+A majority of the desk, and never the whole of it: `min(agents / 2 + 1, agents
+- 1)`. Below a majority, rooms
+[deadlock](https://en.wikipedia.org/wiki/Deadlock) because two options can both
+carry. At unanimity, one grounded objection makes quorum unreachable for the
+rest of the episode. [Episode policy](Episode-policy) has the numbers on both.
 
 **My agents write malformed markers.**
 
