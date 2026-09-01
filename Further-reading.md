@@ -240,6 +240,37 @@ of the argument in
 the other half is that a type carrying two authorized speakers would make the
 charter's one-message-one-turn rule unenforceable.
 
+## Long context, and why the window is not the fix
+
+**Position bias.**
+[Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
+(Liu et al., *TACL* 2024). Accuracy is highest when the relevant document sits
+at the start or the end of the input and sags in the middle, and a longer
+window does not repair it. So enlarging a shared desk's window is not a
+free-with-upside change: a message that lands in the middle of a bigger window
+is *less* likely to be used than the same message at the edge of a smaller one.
+
+**Recursive language models.**
+[Recursive Language Models](https://arxiv.org/abs/2512.24601) (Zhang, Kraska &
+Khattab, MIT CSAIL). Treat a long prompt as part of an external environment
+rather than as a prefix: hold the context in a REPL, and let the model write
+code to inspect it, chunk it, and recursively call itself over the parts that
+matter. It handles inputs two orders of magnitude past the window, and — the
+part that matters here — beats base models and long-context scaffolds *even on
+prompts that would have fit*, at comparable or lower cost. Querying a context
+can beat holding it when holding it was an option.
+
+[Recall](Recall) is that move applied to a shared transcript rather than one
+prompt, and it stops well short of the paper: no recursion, no index, and a
+model call inside a fold would be a port, which the charter puts in the host.
+Nothing in the paper is about several agents sharing a log, and none of its
+numbers say anything about whether a room decides *better* — the same
+discipline the [Benchmarks](Benchmarks) page applies to every other borrowed
+mechanism.
+
+Used by: [Recall](Recall), and `BrevityPolicy`, which states the window as a
+budget every message spends out of.
+
 ## The machinery
 
 Vocabulary this wiki uses without explaining it.

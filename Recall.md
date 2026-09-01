@@ -6,13 +6,53 @@ room settled two hundred messages ago, which is why it gets re-litigated and
 sometimes answered differently the second time.
 
 Enlarging the window moves the cliff without removing it, and charges every
-participant for it on every turn. Recall does the other thing: it makes the
-transcript **queryable**, keeps a small **pinned** working set arriving
-regardless, and **states the budget** each message is spending. The same move a
-recursive language model makes over a long context, applied to a shared
-transcript rather than one prompt.
+participant for it on every turn. Worse, it does not buy what it looks like it
+buys: [Lost in the Middle](https://arxiv.org/abs/2307.03172) reports a U-shaped
+curve, where a fact in the middle of a long input is used less reliably than
+the same fact at the edge of a short one. A bigger window relocates the problem
+into its own middle.
+
+Recall does the other thing: it makes the transcript **queryable**, keeps a
+small **pinned** working set arriving regardless, and **states the budget**
+each message is spending.
 
 Three mechanisms, no new port, no new stored state.
+
+## The RLM analogy, and where it stops
+
+[Recursive Language Models](https://arxiv.org/abs/2512.24601) (Zhang, Kraska &
+Khattab, MIT CSAIL) makes the same move on a single prompt. Instead of feeding
+a model a long context as a prefix, hold the context in a REPL as an
+environment and let the model write code to inspect it, chunk it, and
+recursively call itself over the parts that turn out to matter. It handles
+inputs two orders of magnitude past the window — and, more usefully here, beats
+base models and long-context scaffolds *on prompts that would have fit*, at
+comparable or lower cost per query. Querying a context can beat holding it even
+when holding it was an option.
+
+A desk already has the environment. The host's append-only log is right there
+behind `SessionLog`, and what was missing was a way for a turn to interrogate
+it rather than receive a prefix of it. That is all `search_messages`,
+`search_threads` and `select` are: the query, and an ordering over what comes
+back, returned as addresses plus excerpts so a turn decides what is worth
+reading in full.
+
+Three things do **not** carry over, and are worth being explicit about:
+
+- **No recursion.** The caller here is an agent taking one turn. A fold that
+could call a model would be a port, and the charter puts ports in the host.
+- **No index.** Search is a bounded backward walk over the port everything else
+uses, honest about its bound. An index would be a second store, which the
+charter's first rule forbids.
+- **No quality claim.** Those results are on retrieval-shaped single-prompt
+benchmarks. A deliberation is not a retrieval task, and nothing measured there
+says a room decides better — the same discipline the [Benchmarks](Benchmarks)
+page applies to every other mechanism this library borrowed.
+
+Pinning has no analogue in the paper at all, and the reason is the interesting
+one: a single prompt has nobody else to lose a message on. A shared desk does,
+so a small set of messages is made to arrive whether or not anybody queried for
+them.
 
 ## One ranking
 
@@ -151,6 +191,9 @@ a transcript that disagrees with what was said is worse than a long one.
 
 - [`docs/specs/recall.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/recall.md)
   — the full specification, including what is deliberately not here.
+- [`docs/research/long-context.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/research/long-context.md)
+  — position bias, context rot, and what was and was not borrowed from RLMs.
+- [Further reading](Further-reading) — every mechanism, and where it came from.
 - [Threads](Threads) — the other answer to a busy desk.
 - [Transcript projection](Transcript-projection) — the window recall works
   around.
