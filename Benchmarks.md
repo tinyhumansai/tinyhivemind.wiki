@@ -274,20 +274,36 @@ Five members, quorum 3, budget 15, one episode per row:
 
 Four rooms reached an answer no member could reach alone, at 8–11 turns of a
 15-turn budget and 45–75 seconds of wall clock. The poll never once returned
-the recorded answer. That is what the task shape was built to produce, and it
-is worth being exact about the claim: evidence that this shape separates the
-arms, on a sample of four. It is not an accuracy result.
+the recorded answer.
+
+Ten further episodes on one model, `gpt-5-mini`, put a rate on that:
+
+```text
+arm            hive correct   turns/ep   vote correct
+deliberation        6/10          7.6          —
+independent poll      —            —          0/10
+```
+
+The poll lost all ten, always to `#retries`. Across every episode ever run on
+this scenario it has returned the recorded answer zero times out of sixteen,
+which is the point of a hidden profile rather than a surprise: a member voting
+alone has its own facts and the brief, and both point at the decoy.
+
+Deliberation is not reliable here either. Six in ten is what a room of this
+model achieves at this budget, and the four failures all fail the same way,
+described below. The honest summary is that the shape separates the arms
+cleanly and reproducibly — not that deliberation solves it.
 
 ### Support is counted; grounds are not weighed
 
 This is the finding worth acting on, and it comes from the rooms that got it
 wrong.
 
-In every failed episode the decisive refutation — the retry path shipped
-disabled, zero retries fired today — was already in the transcript, at a
-sequence every later message could cite. It changed nothing. Members went on
+In all four failed episodes of the ten the decisive refutation — the retry path
+shipped disabled, zero retries fired today — was already in the transcript, at
+a sequence every later message could cite. It changed nothing. Members went on
 depositing `!support #retries ^6`, and three grounded supporters carried the
-decoy.
+decoy. A room fails this task in exactly one way, and it is this one.
 
 The library counts *distinct grounded supporters*. It does not, and as a pure
 fold cannot, check that a cited message supports the claim it is cited for. So
@@ -325,6 +341,13 @@ verbatim, angle brackets and all, where they survived into every later citation
 of that message. `claude -p` produced the other one: `!support #retries ^5 …
 points at #pool instead`, a support marker on one topic whose prose argues for
 another. The library counted a supporter the author plainly did not intend.
+
+Both prompt defects were repaired, and the repair was then run against the
+prompt it replaced: five episodes each, same model, same scenario. The arms
+tied at three correct out of five, 7.8 turns against 7.4. The change is
+therefore not detectably better or worse, and it is kept for the transcripts it
+produces rather than for any accuracy claim. An earlier four-correct-then-two-
+wrong split had suggested a regression; at ten episodes it was noise.
 
 The vote control had a defect of its own. The qwen room polled two, two and
 one, and the harness reported a `#pool` plurality because the tally sorted
