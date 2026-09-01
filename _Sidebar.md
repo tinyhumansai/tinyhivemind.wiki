@@ -11,6 +11,7 @@
 - [Mentions](Mentions)
 - [Transcript projection](Transcript-projection)
 - [Threads](Threads)
+- [Recall](Recall)
 - [Responder ladder](Responder-ladder)
 
 **Hive mechanics**

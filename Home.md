@@ -59,6 +59,7 @@ data you already hold, and there is no IO anywhere in it.
 - [Mentions](Mentions)
 - [Transcript projection](Transcript-projection)
 - [Threads](Threads)
+- [Recall](Recall)
 - [Responder ladder](Responder-ladder)
 
 ## The numbers, briefly
