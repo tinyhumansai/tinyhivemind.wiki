@@ -216,6 +216,122 @@ After the fixes, a five-member room converged on `#rollout` in 6 turns and 18
 seconds of wall clock, with every proposal well formed and one commit. A
 three-member room converged in 5 turns and 14 seconds.
 
+## A real problem, and a control that can lose
+
+Everything above measures whether a model can hold the grammar. None of it
+measures the thing the protocol exists for, because the synthetic brief has no
+answer and every member is told the same nothing. `--scenario` adds a problem
+that does:
+
+```sh
+cargo run --release -p tinyhivemind-hive --example bench -- \
+  --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
+  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
+  --repeat 5
+```
+
+A scenario file carries a shared brief, the options under the ids the room
+should use, **a private brief per member**, and the recorded answer. The
+private briefs never reach the shared journal. A fact every member can already
+read is not private information, and a room whose members all start from the
+same facts has nothing to pool — which is the quiet reason most multi-agent
+results are uninteresting. Both arms then run against the same real agents: a
+deliberation episode, and an independent poll of the same members answering
+alone.
+
+### The control has to be able to lose
+
+Two scenario designs were thrown away before one separated the arms, and how
+they failed is the most portable finding here.
+
+Both made the correct option `#retries` — a client retry storm after a release.
+That is the canonical 503 story, and a language model reaches for it
+unprompted. Every member solved it alone and **the vote scored five out of five
+in both designs**. An arm that cannot lose is not a control, and a scenario
+whose answer survives deleting every private brief is not measuring
+deliberation at all.
+
+The third design is a [hidden
+profile](https://en.wikipedia.org/wiki/Hidden_profile): the brief itself plants
+the retry storm, and the recorded answer is the boring one, `#pool`. Reaching
+it needs four facts held by four different members — the pool caps at 20 and a
+request waiting 250ms is failed with a 503; each in-flight request holds one
+connection for its whole life; in-flight requests have sat at 24–31 since 09:14
+with traffic flat; the release quintupled how long each request lasts — plus a
+fifth that kills the decoy, that the retry path shipped disabled and has never
+fired. No member holds two of the four, and any one alone is inert.
+
+### What the rooms did
+
+Five members, quorum 3, budget 15, one episode per row:
+
+| agent CLI | hive | turns | vote plurality |
+| --- | --- | --- | --- |
+| `claude -p --model sonnet` | **#pool, correct** | 10 | #retries, wrong (3/5) |
+| `opencode` → `openai/gpt-5-mini` | **#pool, correct** | 8 | #retries, wrong (4/5) |
+| `opencode` → `openai/gpt-5-mini` | **#pool, correct** | 8 | #retries, wrong (3/5) |
+| `opencode` → `qwen3-235b-a22b` | **#pool, correct** | 11 | tied 2–2–1, no answer |
+
+Four rooms reached an answer no member could reach alone, at 8–11 turns of a
+15-turn budget and 45–75 seconds of wall clock. The poll never once returned
+the recorded answer. That is what the task shape was built to produce, and it
+is worth being exact about the claim: evidence that this shape separates the
+arms, on a sample of four. It is not an accuracy result.
+
+### Support is counted; grounds are not weighed
+
+This is the finding worth acting on, and it comes from the rooms that got it
+wrong.
+
+In every failed episode the decisive refutation — the retry path shipped
+disabled, zero retries fired today — was already in the transcript, at a
+sequence every later message could cite. It changed nothing. Members went on
+depositing `!support #retries ^6`, and three grounded supporters carried the
+decoy.
+
+The library counts *distinct grounded supporters*. It does not, and as a pure
+fold cannot, check that a cited message supports the claim it is cited for. So
+far so correct. But the grammar gives a member no way to say the thing that
+would have mattered: **this evidence refutes that topic**. `!object >N ^M`
+silences one advocate message. Killing a hypothesis with a fact means objecting
+to every advocate separately, one turn each, and a room runs out of budget
+before it runs out of advocates.
+
+A negative evidence-to-topic link — a `!refute #topic ^N` that debits or caps a
+topic's standing rather than silencing one author — is the missing move. It is
+a fold over the same traces and needs no port. Whether it should gate quorum or
+only weight it is a design question and wants an ADR before an implementation.
+
+### Two more things the live rooms showed
+
+**A member's fact can attach to the wrong hypothesis.** The auditor's
+concurrency evidence is compatible with both the true cause and the decoy. In
+the failed rooms the auditor deposited it and proposed `#retries` from it, and
+every later member cited that message as grounds for the decoy. Pooled
+information does not help if it lands under the wrong heading, and nothing in
+the protocol notices.
+
+**Cross-inhibition fires, and it can fire against the truth.** The one live
+`!object` observed across every run was aimed at `#pool` — the correct option —
+arguing that raising the pool masks a duration problem. The mechanism worked
+exactly as specified and removed a supporter from the right answer. It is not
+wrong; it is neutral, and a benchmark that reports only its wins is not
+reporting it.
+
+### Two harness defects the runs exposed
+
+`gpt-5-mini` copied the prompt's `<one sentence>` placeholders into its output
+verbatim, angle brackets and all, where they survived into every later citation
+of that message. `claude -p` produced the other one: `!support #retries ^5 …
+points at #pool instead`, a support marker on one topic whose prose argues for
+another. The library counted a supporter the author plainly did not intend.
+
+The vote control had a defect of its own. The qwen room polled two, two and
+one, and the harness reported a `#pool` plurality because the tally sorted
+stably and `#pool` was inserted first. A tie is not a decision, and resolving
+it by arrival order hands the control a win it did not earn. `plurality` now
+returns nothing on a tie.
+
 ## Reproducing
 
 ```sh
@@ -226,6 +342,10 @@ cargo run --release -p tinyhivemind-hive --example bench -- --quorum 5        # 
 cargo run --release -p tinyhivemind-hive --example bench -- --no-blind        # the cascade
 cargo run --release -p tinyhivemind-hive --example bench -- --sweep           # the policy grid
 cargo run --release -p tinyhivemind-hive --example bench -- --trace           # one episode
+cargo run --release -p tinyhivemind-hive --example bench -- \
+  --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
+  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
+  --repeat 5                                                                  # a real problem
 ```
 
 CI runs `cargo run -p tinyhivemind-hive --example bench -- --episodes 25`, so
@@ -238,10 +358,17 @@ Nothing about model quality. The deterministic participants are arithmetic. A
 room of language models may aggregate better or worse than this, and these
 numbers cannot tell you which.
 
-Nothing about real tasks. One synthetic task with a known best option and
-independent errors is the friendliest possible case for aggregation. Real
-disagreements are correlated, and correlated errors are exactly what pooling
-cannot fix.
+Nothing about real tasks, in the deterministic arms. One synthetic task with a
+known best option and independent errors is the friendliest possible case for
+aggregation. Real disagreements are correlated, and correlated errors are
+exactly what pooling cannot fix.
+
+The scenario runs above are a first step off that synthetic task and are not a
+substitute for it. Four live rooms are an existence proof that a hidden profile
+separates deliberation from a matched-budget poll; they are not a rate, and the
+two rooms that failed did so by pooling their information under the wrong
+hypothesis, which is a failure mode the deterministic arms cannot produce at
+all.
 
 Nothing about long rooms.
 [Conformity](https://en.wikipedia.org/wiki/Asch_conformity_experiments) in a
