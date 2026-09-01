@@ -1,8 +1,6 @@
 # Quick start
 
-Nothing here is published to crates.io. A consumer pins the repository as a
-submodule and takes the crates as path dependencies, which means the pinned
-commit is the version.
+Pin the repository as a submodule and take the crates as path dependencies.
 
 ```sh
 git submodule add https://github.com/tinyhumansai/tinyhivemind.git vendor/tinyhivemind
