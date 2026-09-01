@@ -26,15 +26,19 @@ in full.
 | term | what it means here | where it comes from |
 | --- | --- | --- |
 | **Stigmergy** | coordination through traces in a shared medium, never through messages between agents; the transcript is the medium | [Stigmergy](https://en.wikipedia.org/wiki/Stigmergy), [Grassé 1959](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9) · [Trace grammar](Trace-grammar) |
-| **Trace** | one typed deposit read out of a marker line: propose, support, object, evidence, question, or commit | [Trace grammar](Trace-grammar), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
+| **Trace** | one typed deposit read out of a marker line: propose, support, object, refute, evidence, question, or commit | [Trace grammar](Trace-grammar), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
 | **Topic** | a proposal identity that support and objection attach to, written `#name` | [Trace grammar](Trace-grammar) |
 | **Grounded** | support that cites a message; ungrounded support joins neither the supporter set nor the weight | [Hive episodes](Hive-episodes) |
+| **Evidentially grounded** | support whose citation chain reaches a stated fact rather than another opinion; optional, and off by default | [Information cascade](https://en.wikipedia.org/wiki/Information_cascade) · [Benchmarks](Benchmarks) |
 | **Salience** | a trace's pull on the room's attention: decaying recency, plus importance, plus caller-supplied relevance | [Generative Agents](https://arxiv.org/abs/2304.03442) · [`salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/salience) |
 | **Decay** | the exponential half-life on recency, without which the first speaker holds the floor forever | [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay), [pheromone](https://en.wikipedia.org/wiki/Pheromone) |
 | **Quorum** | the number of distinct grounded supporters inside a window that makes a topic carry | [Quorum sensing](https://en.wikipedia.org/wiki/Quorum_sensing), [honeybee swarms](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29) · [Episode policy](Episode-policy) |
 | **Window** | how many sequences back support still counts | [Episode policy](Episode-policy) |
-| **Standing** | where one topic stands: its supporters, its silenced advocates, and its weight | [`quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum) |
+| **Standing** | where one topic stands: its supporters, its silenced advocates, its refuters, and its weight | [`quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum) |
 | **Cross-inhibition** | an objection that silences the advocate of a message rather than debiting the option | [honeybee stop signals](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29), [lateral inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition) · [Hive episodes](Hive-episodes) |
+| **Refutation** | a cited fact argued against a *topic* rather than against a person; caps the topic once enough distinct members deposit one, and is off by default | [Trace grammar](Trace-grammar), [Benchmarks](Benchmarks) |
+| **Hidden profile** | a task whose answer needs facts no single member holds, so a group that discusses only what everyone already knows chooses worse than its pooled information supports | Stasser & Titus 1985 · [Further reading](Further-reading) |
+| **Transactive memory** | the group's directory of who knows what, as distinct from what anybody knows; the library has no such directory yet | Wegner 1986 · [Shared medium](Shared-medium) |
 | **Attention market** | every eligible member bids, and the highest bid takes the floor | [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture), [arg max](https://en.wikipedia.org/wiki/Arg_max) |
 | **Response threshold** | the private bar a member's urge must clear before it bids at all | [task allocation in social insects](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects) |
 | **Dominance cap** | the share of grounded, surviving contributions above which a member is damped | [collective intelligence factor](https://doi.org/10.1126/science.1193147) |

@@ -65,6 +65,8 @@ Every arm decides the same rooms from the same private evaluations.
 | `vote` | independent answers decided by [plurality](https://en.wikipedia.org/wiki/Plurality_%28voting%29), nobody seeing anybody: [self-consistency](https://arxiv.org/abs/2203.11171) at a matched budget | the whole budget |
 | `hive` | a deliberation episode at `EpisodePolicy::DEFAULT` | up to the budget |
 | `hive+` | the same, at the tuned policy | up to the budget |
+| `hive+ref` | the tuned policy with `refutation_cap: Some(2)` | up to the budget |
+| `hive+ev` | the same, plus `require_evidential` | up to the budget |
 
 `vote` is the honest control, and
 [Condorcet's jury theorem](https://en.wikipedia.org/wiki/Condorcet%27s_jury_theorem)
@@ -106,6 +108,43 @@ room hit exactly this, described below.
 
 So: a majority of the desk, and never the whole of it. The benchmark's tuned
 policy computes `threshold = min(agents / 2 + 1, agents - 1)`.
+
+### Refutation and evidential grounds lose
+
+Both are opt-in and both are off in `QuorumPolicy::DEFAULT`, and this table is
+why. 5000 rooms, five members, `--noise 90`, everything else at the tuned
+policy:
+
+| arm | turns/ep | decided % | correct % |
+| --- | --- | --- | --- |
+| `vote` | 15.00 | 100.0 | 78.5 |
+| `hive+` | 6.75 | 99.4 | **82.1** |
+| `hive+ref` | 8.99 | 88.6 | 75.0 |
+| `hive+ev` | 10.29 | 60.8 | 55.9 |
+
+`!refute` costs seven points and drops the arm below even the vote control.
+`require_evidential` costs twenty-six and fails to decide two episodes in five,
+because a room that has not deposited facts cannot carry anything at all.
+
+The damage scales with how noisy each member's private evaluation is — nothing
+at ±30, six points at ±60, seven at ±90, fifteen at ±120 — and that is the
+diagnosis. **A refutation is global where an objection is local.** An `!object`
+removes one advocate from one topic; a `!refute` caps the topic for the whole
+room, so a member firing one on a noisy read removes an option for everybody.
+This is the same neutrality the live rooms showed when their one observed
+`!object` fired against the correct option, with a much larger blast radius.
+
+The grid search agrees without being asked: `--sweep` scores 864 policies over
+the same rooms, and **every policy in the top twelve has both knobs off**.
+
+What this does *not* test is the case the mechanism was built for. The simulated
+task gives every member a noisy estimate of every option, so there is no decoy
+that accumulates support no individual's private read contradicts and no fact
+held by one member that overturns it — which is what a hidden profile is, and
+what the live `checkout-503` scenario has. On a task where every member can
+already evaluate every option, weighing evidence against support has nothing to
+win and a real cost to pay. The full record, including the open items, is in
+[`docs/experiments/2026-09-01-refutation-and-grounds.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-01-refutation-and-grounds.md).
 
 ### The budget has to scale with the desk
 

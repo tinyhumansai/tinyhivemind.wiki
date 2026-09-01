@@ -6,6 +6,7 @@
 - [Architecture](Architecture)
 
 **The algebra**
+- [Shared medium](Shared-medium)
 - [Desks and rosters](Desks-and-rosters)
 - [Mentions](Mentions)
 - [Transcript projection](Transcript-projection)

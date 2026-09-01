@@ -21,7 +21,13 @@ EpisodePolicy::DEFAULT = EpisodePolicy {
     blind_round: true,
     dominance_cap: 50,
     repetition_cap: 3,
-    quorum: QuorumPolicy { threshold: 2, window: 30, require_grounded: true },
+    quorum: QuorumPolicy {
+        threshold: 2,
+        window: 30,
+        require_grounded: true,
+        refutation_cap: None,
+        require_evidential: false,
+    },
     weights: SalienceWeights { recency: 5, importance: 30, relevance: 20, half_life: 20 },
 };
 ```
@@ -36,6 +42,16 @@ The salience weights follow the memory-stream retrieval score from
 implementation's paper and its code disagree, these follow the code, and decay
 is applied by rank in sequence rather than by elapsed time, which is what that
 implementation did and what a transcript with no clock can support.
+
+Both narrowing knobs are off, and for the same reason: the benchmark scored them
+and they lost. `refutation_cap: None` records a `!refute` in
+`TopicStanding::refuted_by` and lets it cap nothing; `require_evidential: false`
+counts a support that cites another support the same as one that cites a
+measurement. Turning either on is a deliberate choice a host makes with
+[the numbers](Benchmarks) in front of it, and the case for doing so is a room
+with a **hidden profile** — one member holding the fact that overturns an option
+everybody else likes — which is exactly what the simulated benchmark does not
+have.
 
 ## Tune the threshold with the desk
 

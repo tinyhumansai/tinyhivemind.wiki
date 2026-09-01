@@ -27,13 +27,14 @@ leading.
 !commit #stage
 ```
 
-## The six kinds
+## The seven kinds
 
 | kind | what it does |
 | --- | --- |
 | `propose` | puts a new option on the floor |
 | `support` | adds the author to a topic's supporter set |
 | `object` | silences the advocate of the targeted message |
+| `refute` | caps a topic once enough members argue a cited fact against it |
 | `evidence` | supplies grounds without taking a position |
 | `question` | asks for something the room has not established |
 | `commit` | records the decision after quorum |
@@ -43,6 +44,43 @@ message's author from the supporter set of the topic they were advocating. That
 is [cross-inhibition](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29),
 and [Episode policy](Episode-policy) has the numbers on why the asymmetry is
 load bearing.
+
+## `refute`, and why it is off by default
+
+`refute` is the mirror of `object`. Where an objection names a *person* — the
+author of one message — a refutation names a *hypothesis*, and once
+`refutation_cap` distinct members have argued a cited fact against a topic, that
+topic stops carrying however many supporters it has.
+
+```text
+!refute #retries ^4 The retry path shipped disabled and has never fired.
+```
+
+It is the only marker that requires **both** a `#topic` and a `^cite`. Without
+either it deposits nothing, so every refutation is grounded by construction and
+a topic can never be capped on an assertion with nothing behind it.
+
+Nothing is deleted. A capped topic keeps its supporters, keeps its weight, and
+stays in the standings — only `carried` changes, so the transcript records that
+the room considered the option and a reader can audit the refutation back to the
+message it cites.
+
+It exists because
+[the live hidden-profile run](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-01-live-hidden-profile.md)
+found the gap: killing a hypothesis with `!object` costs one turn per advocate
+and grows with every new supporter, so a room runs out of budget before it runs
+out of advocates. The mechanism is the missing `α(v)` term of the honeybee model
+this library takes its cross-inhibition from — see
+[Further reading](Further-reading).
+
+**`refutation_cap` is `None` by default, which means refutations are recorded
+and cap nothing.** [The benchmark scored the mechanism and it lost](Benchmarks):
+seven points of accuracy on the simulated task, and more as each member's
+private read gets noisier, because a refutation is *global* where an objection
+is local. A member firing one on a noisy read removes an option for the whole
+room. The case it was built for — a hidden profile, where one member holds the
+fact that overturns a decoy — is not what that benchmark measures, which is why
+the mechanism is opt-in rather than removed.
 
 ## Reading
 

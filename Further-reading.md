@@ -51,6 +51,24 @@ a topic.
 - [Swarming (honey bee)](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29)
 - [Lateral inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition), the
 same shape in neural systems
+- Seeley, Visscher, Schlegel, Hogan, Franks & Marshall,
+[Stop signals provide cross inhibition in collective decision-making by honeybee swarms](https://doi.org/10.1126/science.1210361),
+*Science* 335:108–111 (2012), where the signal was shown to be *targeted* at
+scouts dancing for other sites.
+- Pais, Hogan, Schlegel, Franks, Leonard & Marshall,
+[A mechanism for value-sensitive decision-making](https://doi.org/10.1371/journal.pone.0073216),
+*PLoS ONE* 8(9):e73216 (2013). The equations: recruitment `α(v)·x_u` bilinear in
+the uncommitted pool, spontaneous abandonment `ρ·x`, and cross-inhibition
+`β·x_A·x_B` bilinear in the opposed populations. It is a
+[leaky competing accumulator](https://en.wikipedia.org/wiki/Two-alternative_forced_choice)
+(Usher & McClelland, *Psychological Review* 108(3):550–592, 2001) with one extra
+constraint — a conserved population — and that constraint is what makes the
+swarm deadlock over two bad options and choose freely between two good ones.
+
+The `α(v)` term is the one this library shipped without, and `!refute` is it:
+evidence bearing on an option changes what every member would independently
+conclude about the option, rather than silencing one advocate.
+[The benchmark scored it and it lost](Benchmarks); it is opt-in for that reason.
 
 Used by: [Hive episodes](Hive-episodes).
 
@@ -61,8 +79,30 @@ anything.
 
 - [Task allocation and partitioning of social insects](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects)
 - [Eusociality](https://en.wikipedia.org/wiki/Eusociality)
+- Bonabeau, Theraulaz & Deneubourg, *Proc. R. Soc. B* 263:1565–1569 (1996), for
+the fixed-threshold model `s²/(s² + θ²)`; Theraulaz, Bonabeau & Deneubourg,
+*Proc. R. Soc. B* 265:327–332 (1998), for threshold *reinforcement* — doing a
+task lowers your threshold for it, so specialisation emerges from a homogeneous
+population and reverses when the specialist leaves.
 
-Used by: the attention market in [Hive episodes](Hive-episodes).
+Used by: the attention market in [Hive episodes](Hive-episodes). The
+reinforcement half is not implemented: `AgentThreshold.affinity` is supplied by
+the host and never learned from the transcript.
+
+**Quorum responses, and why they filter cascades.** Sumpter & Pratt,
+[Quorum responses and consensus decision making](https://pmc.ncbi.nlm.nih.gov/articles/PMC2689713/),
+*Phil. Trans. R. Soc. B* 364:743–753 (2009). A quorum response is
+`p = a + (m−a)·xᵏ/(Tᵏ + xᵏ)` with `k ≥ 2`, which is *sub*-linear below the
+threshold — an active suppression of early social influence, built into the
+response curve. Marshall, Kurvers, Krause & Wolf,
+[Quorums enable optimal pooling of independent judgements in biological systems](https://elifesciences.org/articles/40368),
+*eLife* 8:e40368 (2019), show simple majority voting is frequently sub-optimal
+and the optimal rule is a quorum at a threshold that is not 50%.
+
+**Speed against accuracy.** Franks, Dornhaus, Fitzsimmons & Stevens,
+*Proc. R. Soc. B* 270:2457–2463 (2003): harassed ant colonies *lower* the quorum
+threshold, emigrate faster, and accept worse sites. The threshold is the dial,
+which is what [Episode policy](Episode-policy) says about `quorum.threshold`.
 
 **Pandemonium.**
 [Oliver Selfridge](https://en.wikipedia.org/wiki/Oliver_Selfridge)'s 1959
@@ -101,6 +141,79 @@ few robust predictors of group performance. That result is why the attention
 market carries a dominance penalty at all.
 - [Plurality voting](https://en.wikipedia.org/wiki/Plurality_%28voting%29), which
 is how the `vote` control arm decides.
+- **Hidden profiles.** Stasser & Titus, *JPSP* 48:1467–1478 (1985). Groups
+discuss what everybody already knows and fail to surface uniquely-held
+information, so a group can systematically choose worse than its members'
+pooled information supports. This is what the `checkout-503` live scenario is,
+and the failure recorded in
+[the live run](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-01-live-hidden-profile.md).
+- **Group size is not monotone.** Kao & Couzin,
+[Decision accuracy in complex environments is often maximized by small group sizes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4043084/),
+*Proc. R. Soc. B* 281:20133305 (2014). When correlated cues dominate, accuracy
+peaks at a small finite group, because a large group reliably reproduces the
+population-mean opinion — which under a misleading shared cue is reliably wrong.
+This is the caution to read the "across desk sizes" table in
+[Benchmarks](Benchmarks) with: those rooms have independent private evaluations,
+and real rooms share a brief.
+- **Diversity, carefully.** Page's *diversity prediction theorem* — collective
+error equals average individual error minus prediction diversity — is an
+identity and is safe. The stronger "diversity trumps ability" claim is
+contested; see Thompson,
+[Does diversity trump ability?](https://www.ams.org/notices/201409/rnoti-p1024.pdf),
+*Notices of the AMS* 61(9):1024–1030 (2014).
+- **The superorganism, honestly.** Boomsma & Gawne,
+[Superorganismality and caste differentiation as points of no return](https://onlinelibrary.wiley.com/doi/10.1111/brv.12330),
+*Biological Reviews* 93:28–54 (2018). A colony is not unitary — worker policing,
+worker reproduction, queen–worker conflict. Do not assume a room of agents has
+aligned objectives merely because one team built the system.
+
+## How shared context works when it works
+
+The insect mechanisms say how a room converges. They are silent on what a trace
+should *contain* and how a reader knows it was understood. That is a different
+literature, and it is where most of what this library still lacks comes from.
+See [Shared medium](Shared-medium).
+
+**Transactive memory.** Wegner,
+[Transactive memory: a contemporary analysis of the group mind](https://dtg.sites.fas.harvard.edu/DANWEGNER/pub/Wegner%20Transactive%20Memory.pdf)
+(1986). A group's memory is the **directory** — who knows what — rather than
+the contents, and it has three operations: directory updating, information
+allocation, and retrieval coordination. Lewis, *J. Applied Psychology*
+88:587–604 (2003), validates the three factors: specialisation, **credibility**,
+coordination. A room that cannot route to the member holding the fact has a
+directory failure, not a reasoning failure.
+
+**Distributed cognition.** Hutchins, *Cognition in the Wild*, MIT Press (1995),
+and [How a cockpit remembers its speeds](https://doi.org/10.1207/s15516709cog1903_1),
+*Cognitive Science* 19(3):265–288. Cognition is the propagation of
+representational state across media, and a system's cognitive properties follow
+from the *physical properties* of those media — which is the argument the
+[Shared medium](Shared-medium) page makes about the transcript. The best shared
+memory turns a recall question into a perceptual one.
+
+**Grounding.** Clark & Brennan,
+[Grounding in communication](https://web.stanford.edu/~clark/1990s/Clark,%20H.H.%20_%20Brennan,%20S.E.%20_Grounding%20in%20communication_%201991.pdf)
+(1991). Common ground is built by presentation *and acceptance*, to a criterion
+"sufficient for current purposes" rather than to identity of state. Their eight
+media constraints — reviewability, revisability, sequentiality, cotemporality
+and the rest — are a checklist for any transcript design, and
+[Shared medium](Shared-medium) works through where this one lands on each.
+
+**Boundary objects and awareness.** Star & Griesemer, *Social Studies of
+Science* 19(3):387–420 (1989): objects plastic enough to adapt locally and
+robust enough to keep a common identity — coordination *without* consensus.
+Gutwin & Greenberg, *CSCW* 11(3–4):411–446 (2002), on workspace awareness and
+its three channels: consequential communication, **feedthrough** (observing the
+effects of someone's work on a shared artifact — sematectonic stigmergy under
+another name), and expensive intentional telling.
+
+**Global workspace.** Baars (1988); Mashour, Roelfsema, Changeux & Dehaene,
+[Conscious processing and the global neuronal workspace hypothesis](https://www.sciencedirect.com/science/article/pii/S0896627320300520),
+*Neuron* 105(5):776–798 (2020). Parallel specialised processors compete for a
+capacity-limited workspace and the winner is *broadcast* to all of them, with
+ignition all-or-none, self-sustaining, and exclusive by lateral inhibition. That
+is `bids` → `floor_holder` → append, term for term. One message, one turn is not
+only a safety constraint; it is the architecture a brain uses.
 
 ## Multi-agent language models
 
