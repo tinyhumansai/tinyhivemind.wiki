@@ -29,7 +29,7 @@ in full.
 | term | what it means here | where it comes from |
 | --- | --- | --- |
 | **Stigmergy** | coordination through traces in a shared medium, never through messages between agents; the transcript is the medium | [Stigmergy](https://en.wikipedia.org/wiki/Stigmergy), [Grassé 1959](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9) · [Trace grammar](Trace-grammar) |
-| **Trace** | one typed deposit read out of a marker line: propose, support, object, refute, evidence, question, or commit | [Trace grammar](Trace-grammar), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
+| **Trace** | one typed deposit read out of a marker line: propose, support, object, refute, evidence, question, commit, or defer | [Trace grammar](Trace-grammar), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
 | **Topic** | a proposal identity that support and objection attach to, written `#name` | [Trace grammar](Trace-grammar) |
 | **Grounded** | support that cites a message; ungrounded support joins neither the supporter set nor the weight | [Hive episodes](Hive-episodes) |
 | **Evidentially grounded** | support whose citation chain reaches a stated fact rather than another opinion; optional, and off by default | [Information cascade](https://en.wikipedia.org/wiki/Information_cascade) · [Benchmarks](Benchmarks) |
@@ -41,7 +41,14 @@ in full.
 | **Cross-inhibition** | an objection that silences the advocate of a message rather than debiting the option | [honeybee stop signals](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29), [lateral inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition) · [Hive episodes](Hive-episodes) |
 | **Refutation** | a cited fact argued against a *topic* rather than against a person; caps the topic once enough distinct members deposit one, and is off by default | [Trace grammar](Trace-grammar), [Benchmarks](Benchmarks) |
 | **Hidden profile** | a task whose answer needs facts no single member holds, so a group that discusses only what everyone already knows chooses worse than its pooled information supports | Stasser & Titus 1985 · [Further reading](Further-reading) |
-| **Transactive memory** | the group's directory of who knows what, as distinct from what anybody knows; the library has no such directory yet | Wegner 1986 · [Shared medium](Shared-medium) |
+| **Transactive memory** | the group's directory of who knows what, as distinct from what anybody knows | Wegner 1986 · [Transactive memory](Transactive-memory) |
+| **Directory** | one weight per `(agent, topic)`, folded fresh from the transcript on every step and never stored; off by default | [Transactive memory](Transactive-memory), [`directory/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/directory) |
+| **Specialisation** | the decayed weight of a member's own grounded deposits on a topic — what it claims about itself | Lewis 2003 · [Transactive memory](Transactive-memory) |
+| **Credibility** | the decayed weight of *other* members' citations of those deposits, less their objections; self-citation earns nothing | Lewis 2003 · [Transactive memory](Transactive-memory) |
+| **Diffuse cue** | a role label or host-supplied affinity, as against a *specific* cue earned from observed contributions; the directory treats the first as a prior | Hollingshead 2000 · [Transactive memory](Transactive-memory) |
+| **Deferral** | `!defer #topic`: an abstention that zeroes its author's directory weight on a topic and promotes it as contested | [Trace grammar](Trace-grammar), [tremble dance](https://en.wikipedia.org/wiki/Waggle_dance) |
+| **Contested topic** | what the bid routes on: the most recent live deferral's topic, or the uncarried standing with the most support | [Hive episodes](Hive-episodes) |
+| **Directory circularity** | the hazard that who spoke becomes who is thought to know; reported as the rank correlation between directory weight and speech share | [Information cascade](https://en.wikipedia.org/wiki/Information_cascade) · [Transactive memory](Transactive-memory) |
 | **Attention market** | every eligible member bids, and the highest bid takes the floor | [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture), [arg max](https://en.wikipedia.org/wiki/Arg_max) |
 | **Response threshold** | the private bar a member's urge must clear before it bids at all | [task allocation in social insects](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects) |
 | **Dominance cap** | the share of grounded, surviving contributions above which a member is damped | [collective intelligence factor](https://doi.org/10.1126/science.1193147) |

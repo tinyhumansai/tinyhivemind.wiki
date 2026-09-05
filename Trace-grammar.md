@@ -27,7 +27,7 @@ leading.
 !commit #stage
 ```
 
-## The seven kinds
+## The eight kinds
 
 | kind | what it does |
 | --- | --- |
@@ -38,6 +38,7 @@ leading.
 | `evidence` | supplies grounds without taking a position |
 | `question` | asks for something the room has not established |
 | `commit` | records the decision after quorum |
+| `defer` | declines a topic and hands it to whoever holds it |
 
 Note what `object` does. It names a message, not a topic, and it removes that
 message's author from the supporter set of the topic they were advocating. That
@@ -81,6 +82,39 @@ is local. A member firing one on a noisy read removes an option for the whole
 room. The case it was built for — a hidden profile, where one member holds the
 fact that overturns a decoy — is not what that benchmark measures, which is why
 the mechanism is opt-in rather than removed.
+
+## `defer`, the abstention
+
+```text
+!defer #pool The archivist measured the pool; this is not my area.
+```
+
+`defer` is the other marker that fails closed: without a `#topic` it deposits
+nothing, because a deferral that names nothing is not a deferral. It moves no
+support, silences nobody, and creates no standing — folding a transcript with
+the deferrals removed gives exactly the same standings.
+
+What it does instead is address the [directory](Transactive-memory). A live
+deferral zeroes its author's weight on that topic — a member saying "not mine"
+outranks anything the fold inferred about them — and promotes the topic as the
+*contested* one, so the next bid routes toward whoever does hold it. Its
+standing importance is 200, below `question`'s 300: it is the least
+floor-moving thing a member can say.
+
+It is the [tremble dance](https://en.wikipedia.org/wiki/Waggle_dance) rather
+than the waggle dance — a signal that recruits a different caste instead of more
+of the same one — and it is the only way a turn spent on nothing becomes a turn
+that deposits evidence about who should act.
+
+`defer_cap` bounds the chain: at that many live deferrals the promotion stops
+and the room goes back to its standings. Without a cap the chain is bounded only
+by `turn_budget`. A deferral chain is a **step repetition** surface, and step
+repetition is the single most common observed multi-agent failure, so a host
+enabling deferral should set a cap.
+
+Like the directory it feeds, it is off by default: `defer_cap: None` in
+`EpisodePolicy::DEFAULT`, and every added verb in this crate so far has lost on
+the benchmark.
 
 ## Reading
 

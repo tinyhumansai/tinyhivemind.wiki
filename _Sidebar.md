@@ -18,6 +18,7 @@
 **Hive mechanics**
 - [Hive episodes](Hive-episodes)
 - [Trace grammar](Trace-grammar)
+- [Transactive memory](Transactive-memory)
 - [Episode policy](Episode-policy)
 - [Benchmarks](Benchmarks)
 

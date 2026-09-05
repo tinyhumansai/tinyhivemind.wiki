@@ -120,6 +120,25 @@ argmax that enforces one message, one turn.
 
 Used by: [Hive episodes](Hive-episodes).
 
+**The tremble dance, and the cost of switching.** Seeley,
+[The tremble dance of the honey bee: message and meanings](https://link.springer.com/article/10.1007/BF00170604),
+*Behav. Ecol. Sociobiol.* 31:375–383 (1992). A forager that waits more than
+about fifty seconds to unload performs a *different* dance: it recruits
+receivers rather than more foragers, and suppresses recruitment to the source.
+A locally measured delay reallocates labour across castes. That is what
+[`!defer`](Trace-grammar) is — the one move that turns a turn spent on nothing
+into a turn that says who should act instead.
+
+Leighton, Charbonneau & Dornhaus,
+[Task switching is associated with temporal delays in Temnothorax rugatulus ants](https://academic.oup.com/beheco/article/28/5/1319/3852322),
+*Behav. Ecol.* 28:1319–1327 (2017), measured why division of labour pays at
+all: the interval between acts is shorter when a worker repeats the same task,
+in every active worker group, and independently of whether the worker is a
+specialist. Division of labour buys the avoidance of switching delay, not
+better workers.
+
+Used by: [Trace grammar](Trace-grammar), [Transactive memory](Transactive-memory).
+
 ## How groups of people decide, and fail to
 
 The failure modes this library designs against are not hypothetical, and none
@@ -150,6 +169,32 @@ information, so a group can systematically choose worse than its members'
 pooled information supports. This is what the `checkout-503` live scenario is,
 and the failure recorded in
 [the live run](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-01-live-hidden-profile.md).
+- **Expert role assignment.** Stewart & Stasser, *JPSP* 69:619–628 (1995);
+Stasser, Stewart & Wittenbaum, *JESP* 31:244–265 (1995). Publicly announcing
+who is expert in what raises the sampling of uniquely held items — modestly,
+about 29% to 34% in the Lu, Yuan & McLeod meta-analysis (*PSPR* 2012). This is
+why [`Directory::lines()`](Transactive-memory) exists and why nothing in the
+library calls it: rendering the directory into a prompt is a host's decision,
+and it renders the host's own prior along with what the room earned.
+- **Transactive memory.** Wegner, "Transactive memory: a contemporary analysis
+of the group mind", in Mullen & Goethals, *Theories of Group Behavior* (1986).
+A group's memory is the **directory** — who knows what — rather than the
+contents, together with directory updating, information allocation and
+retrieval coordination. Lewis,
+[Measuring transactive memory systems in the field](https://doi.org/10.1037/0021-9010.88.4.587),
+*J. Appl. Psychol.* 88:587–604 (2003), validates it as specialisation,
+**credibility** and coordination; credibility is what lets a retriever trust an
+owner instead of re-deriving. Hollingshead,
+[Perceptions of expertise and transactive memory in work relationships](https://doi.org/10.1177/1368430200003003002),
+*Group Processes & Intergroup Relations* 3:257–267 (2000), separates a diffuse
+cue (a role label) from a specific one (observed experience), and finds the
+diffuse cue's influence falls as a team gains shared history.
+- **Informed minorities.** Couzin, Krause, Franks & Levin,
+[Effective leadership and decision-making in animal groups on the move](https://www.nature.com/articles/nature03236),
+*Nature* 433:513–516 (2005). A small informed minority steers a group whose
+naive members cannot tell who is informed, and the proportion needed shrinks
+with group size. A directory does not have to be broadcast to work; it only has
+to bias the argmax.
 - **Group size is not monotone.** Kao & Couzin,
 [Decision accuracy in complex environments is often maximized by small group sizes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4043084/),
 *Proc. R. Soc. B* 281:20133305 (2014). When correlated cues dominate, accuracy
@@ -169,6 +214,9 @@ contested; see Thompson,
 *Biological Reviews* 93:28–54 (2018). A colony is not unitary — worker policing,
 worker reproduction, queen–worker conflict. Do not assume a room of agents has
 aligned objectives merely because one team built the system.
+
+Used by: [Transactive memory](Transactive-memory) for the last three, and
+[Hive episodes](Hive-episodes) for the rest.
 
 ## How shared context works when it works
 
@@ -234,6 +282,18 @@ released code disagree on weights, this library follows the code.
 A taxonomy of observed failures. Step repetition and premature termination both
 appear in it, and both are protocol bugs rather than model bugs, which is why
 `repetition_cap` and the phase gate exist.
+
+- [DyLAN: Dynamic LLM-Agent Network](https://arxiv.org/abs/2310.02170).
+Computes an agent importance score by backward aggregation of peer ratings and
+keeps the top-k. It is the closest published analogue to a citation-folded
+[directory](Transactive-memory), and it shares the same hazard: who spoke
+becomes who is thought to know.
+- [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657),
+again, for the number that argues *against* an expertise layer: role violation
+is **1.5%** of observed failures, where step repetition is 15.7% and
+unawareness of termination is 12.4%. A routing mechanism buys little against
+that distribution and adds surface for the failure that dominates it, which is
+why `defer_cap` exists and why the directory ships off.
 
 On communication topology: sparse topologies have been reported to match or
 beat fully connected ones in multi-agent debate at substantially lower cost.

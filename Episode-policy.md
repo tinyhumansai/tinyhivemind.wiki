@@ -8,6 +8,8 @@ pub struct EpisodePolicy {
     pub blind_round: bool,
     pub dominance_cap: u32,
     pub repetition_cap: u32,
+    pub directory: Option<DirectoryPolicy>,
+    pub defer_cap: Option<u32>,
     pub quorum: QuorumPolicy,
     pub weights: SalienceWeights,
 }
@@ -21,6 +23,8 @@ EpisodePolicy::DEFAULT = EpisodePolicy {
     blind_round: true,
     dominance_cap: 50,
     repetition_cap: 3,
+    directory: None,
+    defer_cap: None,
     quorum: QuorumPolicy {
         threshold: 2,
         window: 30,
@@ -52,6 +56,47 @@ measurement. Turning either on is a deliberate choice a host makes with
 with a **hidden profile** — one member holding the fact that overturns an option
 everybody else likes — which is exactly what the simulated benchmark does not
 have.
+
+## Expert delegation is off too
+
+```rust
+DirectoryPolicy::DEFAULT = DirectoryPolicy {
+    half_life: 20,
+    specialisation: 30,
+    credibility: 20,
+    prior: 10,
+    discredit: 20,
+    window: 30,
+    floor: 1_000,
+};
+```
+
+`directory: None` folds no [directory](Transactive-memory), so
+`BidReason::Knows` is unreachable and the attention market behaves exactly as it
+did before P10. `defer_cap: None` leaves a chain of `!defer` turns bounded only
+by `turn_budget`; `Some(0)` is rejected as an error rather than read as "off",
+because `None` is off.
+
+A host that wants delegation writes the policy out:
+
+```rust
+let policy = EpisodePolicy {
+    directory: Some(DirectoryPolicy::DEFAULT),
+    defer_cap: Some(2),
+    ..EpisodePolicy::DEFAULT
+};
+```
+
+Both fields are **required but nullable** on the wire, the same shape
+`refutation_cap` uses. An absent key is a decode error, so a policy serialized
+before P10 fails loudly rather than quietly acquiring a default, and a host
+that means to leave the mechanism off has to say `"directory": null`.
+
+It is off because the benchmark has not scored it yet, and the acceptance
+criteria were written before any numbers: it must be able to lose, `vote` gets
+the same budget, and a mechanism that helps hidden profiles but costs more than
+two points on the uniform bench ships off. On a room of uniform expertise the
+predicted gain is exactly zero — there is nothing to route on.
 
 ## Tune the threshold with the desk
 

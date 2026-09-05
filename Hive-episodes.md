@@ -115,7 +115,7 @@ Taking the argmax rather than everyone above threshold is what enforces one
 message, one turn. The bound is not checked after the fact. There is no way to
 express two winners.
 
-Two corrections fold into the bid rather than sitting beside it. Dominance
+Three corrections fold into the bid rather than sitting beside it. Dominance
 share is measured over grounded, surviving contributions rather than raw
 message count, because raw count is a proxy an agent inflates for free, and
 [equality of turn taking](https://doi.org/10.1126/science.1193147) is one of
@@ -124,12 +124,21 @@ scores nothing once a topic has `repetition_cap` distinct supporters, because
 the rumour has met enough peers who already know it. Step repetition is among
 the
 [most commonly observed multi-agent failures](https://arxiv.org/abs/2503.13657),
-and that is a protocol bug rather than a model one.
+and that is a protocol bug rather than a model one. Delegation is the third,
+and the only one that reads a term the transcript had to earn: when a host
+supplies a [directory](Transactive-memory), the member it names on the
+contested topic — and who has taken no position on it — gets one bonus to bring
+its fact out. It is off unless a directory is supplied, and it stops the moment
+its holder argues the topic.
 
-Bids also carry bonuses for a member that was cited or objected to, for a
-member that has backed neither side of a deadlock, and for the least-heard
-member when the room is lopsided, plus a penalty for a member over the
-dominance cap.
+Bids therefore carry bonuses for a member that was cited or objected to, for a
+member that has backed neither side of a deadlock, for the directory's holder
+of the contested topic, and for the least-heard member when the room is
+lopsided, plus a penalty for a member over the dominance cap. The precedence
+runs `Addressed > Dissent > Knows > Quiet > Salience`: being addressed is a
+fact about *this* message where the directory is only an estimate, and dissent
+outranks the estimate because an unbroken deadlock ends the episode and a
+routing preference must never suppress the one member who could break it.
 
 ## Phases
 
