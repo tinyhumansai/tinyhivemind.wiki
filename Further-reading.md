@@ -85,9 +85,12 @@ the fixed-threshold model `s²/(s² + θ²)`; Theraulaz, Bonabeau & Deneubourg,
 task lowers your threshold for it, so specialisation emerges from a homogeneous
 population and reverses when the specialist leaves.
 
-Used by: the attention market in [Hive episodes](Hive-episodes). The
-reinforcement half is not implemented: `AgentThreshold.affinity` is supplied by
-the host and never learned from the transcript.
+Used by: the attention market in [Hive episodes](Hive-episodes). Threshold
+reinforcement itself is still not implemented — `AgentThreshold.threshold`
+moves by a flat amount whether a member spoke or stayed quiet, and never per
+topic, and `AgentThreshold.affinity` is supplied by the host and never written
+by the library. What *is* learned from the transcript is the directory: see
+[Transactive memory](Transactive-memory).
 
 **Quorum responses, and why they filter cascades.** Sumpter & Pratt,
 [Quorum responses and consensus decision making](https://pmc.ncbi.nlm.nih.gov/articles/PMC2689713/),
