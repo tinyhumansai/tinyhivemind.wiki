@@ -112,6 +112,15 @@ own private facts** — without them the only thing a desk can send across a
 channel is its opinion, and in one run a desk exported its wrong hypothesis to
 the one desk that had been reasoning correctly.
 
+One more, from the delegation live rooms, if you enable the directory or
+`!defer`. **A move in the list is not necessarily a move your agents will
+make:** `!defer #topic` appeared in the move list of 240 live turns and was used
+on none of them, so a room's expert seat argues about topics it holds nothing on
+rather than standing aside. Nothing in the library can make abstention
+attractive; if you need it, your prompt has to buy it. The same rooms never
+awarded a turn on `BidReason::Knows`, because a member that has grounded a
+contested topic has also taken a position on it.
+
 **Committing state.** `EpisodeState` and `SharingState` are returned, never
 applied. Commit after the turn is durably appended, so a crash leaves the
 watermark behind rather than ahead.

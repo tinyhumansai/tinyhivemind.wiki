@@ -4,6 +4,12 @@ The delegation half of [the deliberation benchmark](Benchmarks): what happens
 when a room's members are *not* interchangeable — one of them holds the fact
 that decides the question, and the others do not.
 
+The short version, simulated and live: the fact reaches the floor when members
+deposit before they argue, and reaching it is not what decides the answer.
+Across twenty-four live rounds the fact-holder spoke before the commit in every
+room that had one and twelve of those rooms were still wrong, no turn was ever
+awarded on `BidReason::Knows`, and `!defer` was used on none of 240 turns.
+
 It answers three questions, written down before any of these numbers existed.
 
 - **Q1 — does the floor reach the member who holds the fact?** `fact %` is the
@@ -181,31 +187,76 @@ member.
 
 ## Live rooms
 
-<!-- LIVE RESULTS: filled in after the matrix completes -->
-
 `scenarios/index-lock-expert.txt` is the hidden profile written for a room with
 a named specialist, and `scenarios/index-lock-tiers.txt` is the same scenario
-with a `tier:` on every seat so the routing can be priced. Polled alone against
-a live model the scenario answers `#rollback` — three runs, two models,
-plurality wrong every time and never more than one member on the truth, which
-is the control being unable to win.
+with a `tier:` on every seat so the routing can be priced. The live matrix ran
+nine rows, twenty-four rounds and two hundred and forty agent turns against a
+single model family.
 
-The matrix that is running:
+| row | backend | rounds | hive ✓/decided | poll ✓ | turns/ep | s/ep | cost/ep | expert |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `checkout-503` | HTTP `flash` | 3 | **3 / 3** | 0 / 3 | 7.3 | 451 | 24.7 | — |
+| `index-lock-expert` | HTTP `flash` | 3 | 1 / 2 | 0 / 3 | 11.7 | 842 | 46.0 | 3 / 2 |
+| `index-lock-expert` | HTTP, `--specialist-model reasoning` | 3 | 0 / 3 | 0 / 3 | 7.0 | 322 | 197.7 | 3 / 1 |
+| `index-lock-expert` | `claude -p --model flash` | 3 | **3 / 3** | 0 / 3 | 13.3 | 697 | — | 3 / 2 |
+| `index-lock-expert` | `opencode run -m ladder/flash` | 3 | 1 / 2 | 0 / 3 | 12.3 | 374 | — | 3 / 1 |
+| `index-lock-expert` | `codex exec` → `deepseek/deepseek-v4-flash` | 3 | 0 / 2 | 0 / 3 | 12.3 | 305 | — | 3 / 0 |
+| `index-lock-tiers` | HTTP, `--specialist-model reasoning` | 3 | 0 / 3 | 0 / 3 | 6.0 | 318 | 166.0 | 3 / 1 |
+| `index-lock-tiers` | HTTP, every seat `reasoning` | 2 | 0 / 2 | 0 / 2 | 7.5 | 489 | 207.0 | 2 / 1 |
+| `checkout-503-federated` | HTTP `flash`, `--swarm` | 1 | 0 / 1 | 0 / 1 | 15 | 764 | 28.0 | — |
 
-| scenario | backend | repeats |
-| --- | --- | --- |
-| `checkout-503` | HTTP, `flash` | 5 |
-| `index-lock-expert` | HTTP, `flash` | 5 |
-| `index-lock-expert` | HTTP, `--specialist-model reasoning` | 5 |
-| `index-lock-expert` | `claude -p --model flash` | 3 |
-| `index-lock-expert` | `opencode run -m ladder/flash` | 3 |
-| `index-lock-expert` | `codex exec` against OpenRouter `deepseek/deepseek-v4-flash` | 3 |
-| `index-lock-tiers` | HTTP, mixed tiers | 5 |
-| `index-lock-tiers` | HTTP, all-reasoning | 3 |
-| `checkout-503-federated` | HTTP, `flash` | 3 |
-
+`expert` is the rounds in which the scenario's `truth_expert` spoke before the
+commit, over the rounds whose winning commit chain reaches something it said.
 `codex exec` is a CLI row by necessity: the router cannot relay a streaming
 Responses request, so it cannot go through the harness's own HTTP backend.
+
+**The poll never found the answer in any row** — 0 of 24 rounds, wrong or tied
+every time.
+
+**The fact-holder spoke before the commit in all 20 rounds that had one**, at
+turn 4 in eighteen of them, and **twelve of those twenty rooms still got it
+wrong**. Reaching the holder is not the bottleneck; weighing what it says is.
+
+**`!defer` was used on none of the 240 turns**, in any harness, although it sits
+in the move list every participant reads. The federated runs showed a move
+outside the list is never used; this is narrower and less comfortable — a move
+inside it is not necessarily used either.
+
+**The directory rendered into every deliberation prompt and never won a turn.**
+No turn in any round was awarded on `BidReason::Knows`; the recorded reasons are
+`salience`, `dissent`, `addressed` and `quiet`, for the structural reason the
+simulation gives — by the time a topic is contested, its top holder has taken a
+position on it.
+
+**A reasoning model on the expert seat did not help and the rooms lost faster**,
+converging on the decoy in six turns because three of the five blind opening
+turns were the same `!propose`, which is already quorum. `dba` never stated its
+numbers in those rooms: it spent its blind turn arguing that the two batch sizes
+have not moved in a year and are therefore not the cause.
+
+**The cost columns compare flash-only rooms against all-reasoning rooms, not
+mixed tiers.** `is_specialist` is true for any seat with an `expert_on` line and
+every seat in these scenarios has one, so `--specialist-model` put the whole
+room on the expensive model. On that comparison the rows with a reasoning model
+cost 166–207 units an episode and scored 0 correct in 8 rounds, against 25–46
+for the `flash` rows.
+
+**One harness scored 3 of 3 where the same model behind it lost elsewhere.**
+`claude -p --model flash` and the direct HTTP rows sit behind the same router
+and the same model; the `claude` rooms simply ran longer — 13.3 turns against
+7.0 — and spent the extra turns killing the decoy with `!object` lines before
+settling anything, then carried the answer on a citation chain. They did not
+perform the scenario's intended arithmetic; the one room that visibly did was an
+`opencode` room that then exhausted without committing. With three rounds a row
+this is a description of transcripts, not a ranking of harnesses.
+
+**The federated round decided `#retries`, wrong.** Two messages crossed, nothing
+was stranded, and what crossed was accurate: Release confirmed the retry path
+shipped disabled and fired zero retries. One desk read that and supported
+`#scale`, another read it and committed `#retries`.
+
+One model family, three rounds a row, one scenario family, and a single
+federated episode. Nothing here is a rate.
 
 ## Why both knobs ship off
 

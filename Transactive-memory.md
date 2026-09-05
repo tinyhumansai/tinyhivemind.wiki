@@ -129,7 +129,15 @@ scores **65.8% against 66.3%** for the same policy without it, with `Knows`
 winning the floor in 77.5% of episodes. `!defer` is neutral by the same measure.
 The one arm that moves is the *opening*: members depositing before they argue
 takes a hidden profile from 15% to 66%, and that is a fact about when a member
-speaks rather than about anything in this fold. See
+speaks rather than about anything in this fold.
+
+Live rooms agree and add one thing the simulation could not. The directory
+rendered into every deliberation prompt of twenty-four live rounds — one
+`#topic: agent weight (spec N, cred N)` line per contested topic — and **no turn
+in any of those 240 was awarded on `BidReason::Knows`**, for the structural
+reason above: by the time a topic is contested, its top holder has taken a
+position on it. `!defer`, the move that would clear that position, was used
+zero times although it sat in every move list. See
 [Benchmarks: delegation](Benchmarks-delegation).
 
 Three other reasons stand behind that number. An episode of six or seven turns

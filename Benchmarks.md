@@ -433,7 +433,14 @@ reaches the floor in 1.5% of hidden-profile episodes under the ordinary opening
 and 96.8% when members deposit before they argue — 15% against 66% correct —
 while [the directory](Transactive-memory) itself moves nothing outside the
 interval and a directed router loses to a uniform draw. Both knobs ship off.
-See [Benchmarks: delegation](Benchmarks-delegation).
+
+Twenty-four live rounds across nine backend rows say the same from the other
+side. The matched-budget poll found the answer in none of them; the fact-holder
+spoke before the commit in every room that had one and twelve of those twenty
+rooms were still wrong; no turn was awarded on `BidReason::Knows`; and `!defer`
+was used on none of 240 turns although it sat in every prompt's move list.
+Putting a reasoning model on the expert seat cost eight times as much and scored
+0 of 8. See [Benchmarks: delegation](Benchmarks-delegation).
 
 ## Reproducing
 
