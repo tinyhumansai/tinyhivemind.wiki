@@ -190,8 +190,8 @@ member.
 `scenarios/index-lock-expert.txt` is the hidden profile written for a room with
 a named specialist, and `scenarios/index-lock-tiers.txt` is the same scenario
 with a `tier:` on every seat so the routing can be priced. The live matrix ran
-nine rows, twenty-four rounds and two hundred and forty agent turns against a
-single model family.
+ten rows, twenty-seven rounds and two hundred and sixty-six agent turns against
+a single model family.
 
 | row | backend | rounds | hive ✓/decided | poll ✓ | turns/ep | s/ep | cost/ep | expert |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -204,20 +204,22 @@ single model family.
 | `index-lock-tiers` | HTTP, `--specialist-model reasoning` | 3 | 0 / 3 | 0 / 3 | 6.0 | 318 | 166.0 | 3 / 1 |
 | `index-lock-tiers` | HTTP, every seat `reasoning` | 2 | 0 / 2 | 0 / 2 | 7.5 | 489 | 207.0 | 2 / 1 |
 | `checkout-503-federated` | HTTP `flash`, `--swarm` | 1 | 0 / 1 | 0 / 1 | 15 | 764 | 28.0 | — |
+| `index-lock-tiers` | HTTP, four `flash` seats + `dba` on `reasoning` | 3 | 1 / 3 | 0 / 3 | 8.7 | 363 | 108.7 | 3 / 3 |
 
 `expert` is the rounds in which the scenario's `truth_expert` spoke before the
 commit, over the rounds whose winning commit chain reaches something it said.
 `codex exec` is a CLI row by necessity: the router cannot relay a streaming
 Responses request, so it cannot go through the harness's own HTTP backend.
 
-**The poll never found the answer in any row** — 0 of 24 rounds, wrong or tied
+**The poll never found the answer in any row** — 0 of 27 rounds, wrong or tied
 every time.
 
-**The fact-holder spoke before the commit in all 20 rounds that had one**, at
-turn 4 in eighteen of them, and **twelve of those twenty rooms still got it
-wrong**. Reaching the holder is not the bottleneck; weighing what it says is.
+**The fact-holder spoke before the commit in all 23 rounds that had one**, at
+turn 4 in eighteen of the first twenty, and **fourteen of those twenty-three
+rooms still got it wrong**. Reaching the holder is not the bottleneck; weighing
+what it says is.
 
-**`!defer` was used on none of the 240 turns**, in any harness, although it sits
+**`!defer` was used on none of the 266 turns**, in any harness, although it sits
 in the move list every participant reads. The federated runs showed a move
 outside the list is never used; this is narrower and less comfortable — a move
 inside it is not necessarily used either.
@@ -234,12 +236,15 @@ turns were the same `!propose`, which is already quorum. `dba` never stated its
 numbers in those rooms: it spent its blind turn arguing that the two batch sizes
 have not moved in a year and are therefore not the cause.
 
-**The cost columns compare flash-only rooms against all-reasoning rooms, not
-mixed tiers.** `is_specialist` is true for any seat with an `expert_on` line and
-every seat in these scenarios has one, so `--specialist-model` put the whole
-room on the expensive model. On that comparison the rows with a reasoning model
-cost 166–207 units an episode and scored 0 correct in 8 rounds, against 25–46
-for the `flash` rows.
+**The cost columns compared flash-only rooms against all-reasoning rooms, not
+mixed tiers — a harness defect, now fixed.** `is_specialist` was true for any
+seat with an `expert_on` line and every seat in these scenarios has one, so
+`--specialist-model` put the whole room on the expensive model. On that
+comparison the rows with a reasoning model cost 166–207 units an episode and
+scored 0 correct in 8 rounds, against 25–46 for the `flash` rows. Seating by
+tier fixed it: the corrected row above, with only `dba` on `reasoning`, scored
+1 correct in 3 rounds at 108.7 units — better than either buggy all-reasoning
+row, still costlier than `flash`-only without clearly beating it on accuracy.
 
 **One harness scored 3 of 3 where the same model behind it lost elsewhere.**
 `claude -p --model flash` and the direct HTTP rows sit behind the same router
