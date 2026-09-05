@@ -6,9 +6,10 @@ that decides the question, and the others do not.
 
 The short version, simulated and live: the fact reaches the floor when members
 deposit before they argue, and reaching it is not what decides the answer.
-Across twenty-four live rounds the fact-holder spoke before the commit in every
-room that had one and twelve of those rooms were still wrong, no turn was ever
-awarded on `BidReason::Knows`, and `!defer` was used on none of 240 turns.
+Across twenty-seven live rounds the fact-holder spoke before the commit in
+every room that decided and fourteen of those rooms were still wrong, no turn
+was ever awarded on `BidReason::Knows`, and `!defer` was used on none of 266
+turns.
 
 It answers three questions, written down before any of these numbers existed.
 
@@ -196,26 +197,28 @@ a single model family.
 | row | backend | rounds | hive ✓/decided | poll ✓ | turns/ep | s/ep | cost/ep | expert |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `checkout-503` | HTTP `flash` | 3 | **3 / 3** | 0 / 3 | 7.3 | 451 | 24.7 | — |
-| `index-lock-expert` | HTTP `flash` | 3 | 1 / 2 | 0 / 3 | 11.7 | 842 | 46.0 | 3 / 2 |
+| `index-lock-expert` | HTTP `flash` | 3 | 1 / 2 | 0 / 3 | 11.7 | 842 | 46.0 | 2 / 2 |
 | `index-lock-expert` | HTTP, `--specialist-model reasoning` | 3 | 0 / 3 | 0 / 3 | 7.0 | 322 | 197.7 | 3 / 1 |
 | `index-lock-expert` | `claude -p --model flash` | 3 | **3 / 3** | 0 / 3 | 13.3 | 697 | — | 3 / 2 |
-| `index-lock-expert` | `opencode run -m ladder/flash` | 3 | 1 / 2 | 0 / 3 | 12.3 | 374 | — | 3 / 1 |
-| `index-lock-expert` | `codex exec` → `deepseek/deepseek-v4-flash` | 3 | 0 / 2 | 0 / 3 | 12.3 | 305 | — | 3 / 0 |
+| `index-lock-expert` | `opencode run -m ladder/flash` | 3 | 1 / 2 | 0 / 3 | 12.3 | 374 | — | 2 / 1 |
+| `index-lock-expert` | `codex exec` → `deepseek/deepseek-v4-flash` | 3 | 0 / 2 | 0 / 3 | 12.3 | 305 | — | 2 / 0 |
 | `index-lock-tiers` | HTTP, `--specialist-model reasoning` | 3 | 0 / 3 | 0 / 3 | 6.0 | 318 | 166.0 | 3 / 1 |
 | `index-lock-tiers` | HTTP, every seat `reasoning` | 2 | 0 / 2 | 0 / 2 | 7.5 | 489 | 207.0 | 2 / 1 |
 | `checkout-503-federated` | HTTP `flash`, `--swarm` | 1 | 0 / 1 | 0 / 1 | 15 | 764 | 28.0 | — |
 | `index-lock-tiers` | HTTP, four `flash` seats + `dba` on `reasoning` | 3 | 1 / 3 | 0 / 3 | 8.7 | 363 | 108.7 | 3 / 3 |
 
 `expert` is the rounds in which the scenario's `truth_expert` spoke before the
-commit, over the rounds whose winning commit chain reaches something it said.
-`codex exec` is a CLI row by necessity: the router cannot relay a streaming
-Responses request, so it cannot go through the harness's own HTTP backend.
+commit, over the rounds whose winning commit chain reaches something it said;
+its first number is capped at a row's decided count, since it cannot exceed
+how many rounds actually decided. `codex exec` is a CLI row by necessity: the
+router cannot relay a streaming Responses request, so it cannot go through the
+harness's own HTTP backend.
 
 **The poll never found the answer in any row** — 0 of 27 rounds, wrong or tied
 every time.
 
-**The fact-holder spoke before the commit in all 23 rounds that had one**, at
-turn 4 in eighteen of the first twenty, and **fourteen of those twenty-three
+**The fact-holder spoke before the commit in all 20 rounds that decided**, at
+turn 4 in eighteen of the first twenty, and **fourteen of those twenty
 rooms still got it wrong**. Reaching the holder is not the bottleneck; weighing
 what it says is.
 
