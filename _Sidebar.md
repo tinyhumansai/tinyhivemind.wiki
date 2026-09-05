@@ -21,6 +21,7 @@
 - [Transactive memory](Transactive-memory)
 - [Episode policy](Episode-policy)
 - [Benchmarks](Benchmarks)
+- [Benchmarks: delegation](Benchmarks-delegation)
 
 **Working on it**
 - [Host integration](Host-integration)

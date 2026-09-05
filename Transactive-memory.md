@@ -118,20 +118,31 @@ public so that check can be run from outside the crate.
 
 ## Why it is off by default
 
-`EpisodePolicy::DEFAULT` carries `directory: None` and `defer_cap: None`.
+`EpisodePolicy::DEFAULT` carries `directory: None` and `defer_cap: None`,
+**because the benchmark scored the arm and it did not win**.
 
-The predicted effect on a room of uniform expertise is **zero** — there is
-nothing to route on. Two mechanisms in this crate have already been measured,
-lost, and been left opt-in rather than quietly defaulted on; see
-[Benchmarks](Benchmarks). An episode of six or seven turns is a short window
-for any estimator. And the published taxonomy of multi-agent failures puts
-**role violation at 1.5%** of observed failures, against 15.7% for step
-repetition — so an expertise layer buys little against that distribution and
-adds surface for the failure that dominates it.
+The predicted effect on a room of uniform expertise was zero — there is nothing
+to route on — and it was exactly zero: `hive+dir` is `hive+` to the digit on
+5000 uniform rooms, and `BidReason::Knows` never fires there at all. On the
+shape it was built for, a hidden profile with an evidence-first opening, it
+scores **65.8% against 66.3%** for the same policy without it, with `Knows`
+winning the floor in 77.5% of episodes. `!defer` is neutral by the same measure.
+The one arm that moves is the *opening*: members depositing before they argue
+takes a hidden profile from 15% to 66%, and that is a fact about when a member
+speaks rather than about anything in this fold. See
+[Benchmarks: delegation](Benchmarks-delegation).
 
-It ships because the case it was built for — a hidden profile with
-heterogeneous expertise — is not what the simulated benchmark measures, and
-because it is allowed to lose in public.
+Three other reasons stand behind that number. An episode of six or seven turns
+is a short window for any estimator. A directed router earns its weight by
+grounding a topic, so it converges on the member who argued hardest rather than
+the one who reads best — and it gets *worse* with shared history. And the
+published taxonomy of multi-agent failures puts **role violation at 1.5%** of
+observed failures against 15.7% for step repetition, so an expertise layer buys
+little against that distribution and adds surface for the failure that
+dominates it.
+
+It ships opt-in, and it is allowed to lose in public: two mechanisms in this
+crate were measured, lost, and were left opt-in before it.
 
 See [`docs/specs/expert-delegation.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/expert-delegation.md),
 [ADR 0007](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0007-the-directory-is-folded-from-citations.md),

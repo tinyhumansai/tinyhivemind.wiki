@@ -373,27 +373,6 @@ exactly as specified and removed a supporter from the right answer. It is not
 wrong; it is neutral, and a benchmark that reports only its wins is not
 reporting it.
 
-### Two harness defects the runs exposed
-
-`gpt-5-mini` copied the prompt's `<one sentence>` placeholders into its output
-verbatim, angle brackets and all, where they survived into every later citation
-of that message. `claude -p` produced the other one: `!support #retries ^5 …
-points at #pool instead`, a support marker on one topic whose prose argues for
-another. The library counted a supporter the author plainly did not intend.
-
-Both prompt defects were repaired, and the repair was then run against the
-prompt it replaced: five episodes each, same model, same scenario. The arms
-tied at three correct out of five, 7.8 turns against 7.4. The change is
-therefore not detectably better or worse, and it is kept for the transcripts it
-produces rather than for any accuracy claim. An earlier four-correct-then-two-
-wrong split had suggested a regression; at ten episodes it was noise.
-
-The vote control had a defect of its own. The qwen room polled two, two and
-one, and the harness reported a `#pool` plurality because the tally sorted
-stably and `#pool` was inserted first. A tie is not a decision, and resolving
-it by arrival order hands the control a win it did not earn. `plurality` now
-returns nothing on a tie.
-
 ## A federation of desks
 
 `--swarm` measures something the arms above cannot: several desks that *cannot
@@ -444,6 +423,17 @@ question with its hypothesis instead of its evidence and exported the error
 intact. A protocol that moves messages does not by itself move evidence. Full
 write-up, sweeps and transcripts:
 [`docs/experiments/2026-09-02-federated-hidden-profile.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-02-federated-hidden-profile.md).
+
+## Delegation and expertise
+
+A second family of arms asks what changes when the room's members are *not*
+interchangeable: `--specialists`, `--hidden-profile`, `--blind-evidence`,
+`--defer-cap` and `--cost-tiers`. The short version is that the deciding fact
+reaches the floor in 1.5% of hidden-profile episodes under the ordinary opening
+and 96.8% when members deposit before they argue — 15% against 66% correct —
+while [the directory](Transactive-memory) itself moves nothing outside the
+interval and a directed router loses to a uniform draw. Both knobs ship off.
+See [Benchmarks: delegation](Benchmarks-delegation).
 
 ## Reproducing
 
