@@ -120,12 +120,12 @@ need them did.
 5000 rooms          correct %   fact %    rho   correct %      95% CI   fact %  knows %    rho
 ladder                   35.1        —      —        35.1   33.7–36.4        —        —      —
 vote                     15.0        —      —        15.0   14.1–16.1        —        —      —
-hive+                    15.3      1.5   0.74        66.3   65.0–67.6     96.8      0.0   0.37
-hive+dir                 15.3      1.5   0.74        65.8   64.5–67.1     95.7     77.5   0.42
-hive+defer               15.4      1.4   0.74        66.8   65.4–68.1     96.8      0.0   0.07
-hive+dir+defer           15.4      1.4   0.74        66.6   65.3–67.9     95.7     77.3   0.10
-hive+ref                 15.3      1.8   0.73        53.3   51.9–54.7     96.4      0.0   0.37
-hive+ev                  12.7      7.1   0.74        26.0   24.8–27.2     96.5      0.0   0.54
+hive+                    15.3      1.5   0.17        66.3   65.0–67.6     96.8      0.0   0.32
+hive+dir                 15.3      1.5   0.17        65.8   64.5–67.1     95.7     77.5   0.37
+hive+defer               15.4      1.4   0.17        66.8   65.4–68.1     96.8      0.0  -0.02
+hive+dir+defer           15.4      1.4   0.17        66.6   65.3–67.9     95.7     77.3  -0.00
+hive+ref                 15.3      1.8   0.32        53.3   51.9–54.7     96.4      0.0   0.31
+hive+ev                  12.7      7.1   0.33        26.0   24.8–27.2     96.5      0.0   0.48
 ladder+dir               34.6        —      —        64.1   62.8–65.4        —      0.0      —
 ```
 
@@ -160,15 +160,18 @@ unchanged and labelled, because deleting an arm that started scoring well would
 be worse than explaining why its score is not evidence.
 
 **`rho` is the number the mechanism is judged by, and it separates the arms.**
-`hive` on a hidden profile under the ordinary opening reads `0.83` — the
-directory reproducing the speaking order and having learned nothing except who
-talked. Every deliberating arm of the uniform bench sits at `0.72`–`0.75`.
-Under the evidence-first opening it falls to `0.37`, and with `!defer` on to
-`0.07`, `0.06` at `--defer-cap 2`. Depositing before arguing earns
+It is Pearson's correlation on tie-averaged ranks, computed in exact integer
+arithmetic. Every deliberating arm of the uniform bench under
+`--blind-evidence` sits at `0.61`–`0.72`, and under the ordinary opening the
+same bench, which has nothing to route on, sits much lower — `hive+` at
+`0.19`. On the hidden profile under the ordinary opening `hive` reads `0.08`,
+and under the evidence-first opening it rises to `0.32` before `!defer` pulls
+it to `-0.02`, `-0.08` at `--defer-cap 2`. Depositing before arguing earns
 specialisation without earning a position; deferring zeroes a member's own
-weight on a topic. Neither of those is the directory, and at `0.72` very little
-of any result on the default bench could be credited to the estimate having
-found something.
+weight on a topic. Neither of those is the directory, and even at the
+uniform bench's `0.61`–`0.72` the directory's weight tracks speech share only
+weakly, so very little of any result on the default bench could be credited to
+the estimate having found something.
 
 **And history makes it worse.** Over 2000 rooms with two specialists,
 `ladder+dir` scores 52.1% at `--history 0` — the null control, where every
