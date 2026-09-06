@@ -69,6 +69,14 @@ record nor a child turn.
 
 The library owns no journal and does not retry a failure or a refusal.
 
+When you show a refusal to a person or hand it back to an agent, print it with
+`{}` rather than writing your own wording. Every refusal type carries a
+`Display` impl, and the sentences are chosen so that reasons which would
+otherwise let an agent probe the roster — an unresolved name and an inactive
+target, say — come out in identical words while staying distinct under `{:?}`
+for your logs. `{:?}` is the operator's record; `{}` is the agent's sentence.
+See [ADR 0009](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0009-a-refusal-renders-what-the-caller-already-holds.md).
+
 ## ReferralQueue
 
 Optional, and needed only if you enable [cross-desk referral](Cross-desk-referral).
