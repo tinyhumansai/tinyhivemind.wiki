@@ -48,8 +48,8 @@ The participants are arithmetic, deliberately. A language model would make the
 numbers unreproducible and would confound protocol quality with model quality.
 What is being measured is whether a policy aggregates information or throws it
 away, which is the question a host has to answer when it configures a desk.
-Real models appear further down, where the claim is only that they can hold the
-protocol.
+Real models appear in [live rooms](Benchmarks-live), where the claim is only
+that they can hold the protocol.
 
 Everything is seeded. The same `--seed` produces the same rooms, the same
 private evaluations, and the same transcripts, so a change in a reported number
@@ -104,7 +104,7 @@ At unanimity, rooms cannot finish. Cross-inhibition removes a silenced advocate
 from a topic's supporter set and does not put them back, so a single grounded
 `!object` makes quorum unreachable for the rest of the episode. Two in five
 episodes then spend their whole budget without deciding. A live three-member
-room hit exactly this, described below.
+room hit exactly this, described in [live rooms](Benchmarks-live).
 
 So: a majority of the desk, and never the whole of it. The benchmark's tuned
 policy computes `threshold = min(agents / 2 + 1, agents - 1)`.
@@ -131,8 +131,9 @@ at ±30, six points at ±60, seven at ±90, fifteen at ±120 — and that is the
 diagnosis. **A refutation is global where an objection is local.** An `!object`
 removes one advocate from one topic; a `!refute` caps the topic for the whole
 room, so a member firing one on a noisy read removes an option for everybody.
-This is the same neutrality the live rooms showed when their one observed
-`!object` fired against the correct option, with a much larger blast radius.
+This is the same neutrality [the live rooms](Benchmarks-live) showed when their
+one observed `!object` fired against the correct option, with a much larger
+blast radius.
 
 The grid search agrees without being asked: `--sweep` scores 864 policies over
 the same rooms, and **every policy in the top twelve has both knobs off**.
@@ -221,157 +222,28 @@ The remaining cost is dominated by re-reading the transcript on every step,
 which is inherent. An episode is a pure fold with no state cached between
 calls, so a step over a transcript of n messages parses n messages.
 
-## Live agents
+## Live rooms
 
 `--agent-cmd` swaps the simulated participants for a real agent CLI, one
-process per authorized turn. These runs used [opencode](https://opencode.ai)
-1.18.25 against OpenRouter:
+process per authorized turn. Those runs assert nothing about accuracy — a
+handful of live episodes could not measure one — but they establish that real
+models hold the trace grammar, and they surfaced a set of host-side obligations
+the simulation cannot see: one idea proposed twice under two topic names, a
+`!commit` written while the room was still deliberating, dropped sigils, and a
+question restated four turns running. Each fix is one a host owes its agents
+rather than something the library can impose.
 
-```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
-  --agent-cmd "opencode run --pure -m openrouter/~openai/gpt-mini-latest" --agents 5
-```
+`--scenario` then gives the room a problem with a recorded answer. On
+`checkout-503`, a [hidden profile](https://en.wikipedia.org/wiki/Hidden_profile)
+whose answer needs four facts held by four different members, deliberation
+reached it in six episodes of ten while the independent poll reached it in none
+of sixteen. Every failed room failed the same way — the fact that killed the
+decoy was in the transcript and changed nothing — which is the argument for a
+`!refute` that debits a topic rather than an author.
 
-They assert nothing. The deterministic arms measure the protocol, and a handful
-of live episodes could not measure anything. What they establish is that real
-models hold the trace grammar, and what they surfaced is a set of host-side
-obligations the simulation cannot see. All four were fixed in the harness, and
-each fix is one a host owes its agents rather than something the library can
-impose:
-
-| what happened live | the fix |
-| --- | --- |
-| Models coined `#rollout` and `#rollout-strategy` for one idea; support split across two names never adds up to a quorum. | The prompt names the options already on the floor, folded through the library's own `standings`, with how many supporters each holds and how many it needs. |
-| Four consecutive turns restated the same `!question` verbatim. `repetition_cap` damps a restated support and cannot see this. | The prompt shows a participant its own last line and asks for something that moves the room on. |
-| Models wrote `!commit` while the room was still deliberating, which adds no supporter; one episode spent its whole budget recording a decision it never reached. | The prompt offers only the moves that count in the turn's phase, so `!commit` appears only under `Phase::Commit`. |
-| Four of five proposals dropped the `#`, so the lines named no topic and deposited nothing. | The grammar's sigils are called out explicitly, with a right and a wrong example. |
-
-A three-member room also exhausted its budget before the policy fix above,
-because a threshold of three on a three-member desk is unanimity and one
-`!object` had silenced an advocate. That is the second bound on quorum, found
-live before it was measured.
-
-After the fixes, a five-member room converged on `#rollout` in 6 turns and 18
-seconds of wall clock, with every proposal well formed and one commit. A
-three-member room converged in 5 turns and 14 seconds.
-
-## A real problem, and a control that can lose
-
-Everything above measures whether a model can hold the grammar. None of it
-measures the thing the protocol exists for, because the synthetic brief has no
-answer and every member is told the same nothing. `--scenario` adds a problem
-that does:
-
-```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
-  --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
-  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
-  --repeat 5
-```
-
-A scenario file carries a shared brief, the options under the ids the room
-should use, **a private brief per member**, and the recorded answer. The
-private briefs never reach the shared journal. A fact every member can already
-read is not private information, and a room whose members all start from the
-same facts has nothing to pool — which is the quiet reason most multi-agent
-results are uninteresting. Both arms then run against the same real agents: a
-deliberation episode, and an independent poll of the same members answering
-alone.
-
-### The control has to be able to lose
-
-Two scenario designs were thrown away before one separated the arms, and how
-they failed is the most portable finding here.
-
-Both made the correct option `#retries` — a client retry storm after a release.
-That is the canonical 503 story, and a language model reaches for it
-unprompted. Every member solved it alone and **the vote scored five out of five
-in both designs**. An arm that cannot lose is not a control, and a scenario
-whose answer survives deleting every private brief is not measuring
-deliberation at all.
-
-The third design is a [hidden
-profile](https://en.wikipedia.org/wiki/Hidden_profile): the brief itself plants
-the retry storm, and the recorded answer is the boring one, `#pool`. Reaching
-it needs four facts held by four different members — the pool caps at 20 and a
-request waiting 250ms is failed with a 503; each in-flight request holds one
-connection for its whole life; in-flight requests have sat at 24–31 since 09:14
-with traffic flat; the release quintupled how long each request lasts — plus a
-fifth that kills the decoy, that the retry path shipped disabled and has never
-fired. No member holds two of the four, and any one alone is inert.
-
-### What the rooms did
-
-Five members, quorum 3, budget 15, one episode per row:
-
-| agent CLI | hive | turns | vote plurality |
-| --- | --- | --- | --- |
-| `claude -p --model sonnet` | **#pool, correct** | 10 | #retries, wrong (3/5) |
-| `opencode` → `openai/gpt-5-mini` | **#pool, correct** | 8 | #retries, wrong (4/5) |
-| `opencode` → `openai/gpt-5-mini` | **#pool, correct** | 8 | #retries, wrong (3/5) |
-| `opencode` → `qwen3-235b-a22b` | **#pool, correct** | 11 | tied 2–2–1, no answer |
-
-Four rooms reached an answer no member could reach alone, at 8–11 turns of a
-15-turn budget and 45–75 seconds of wall clock. The poll never once returned
-the recorded answer.
-
-Ten further episodes on one model, `gpt-5-mini`, put a rate on that:
-
-```text
-arm            hive correct   turns/ep   vote correct
-deliberation        6/10          7.6          —
-independent poll      —            —          0/10
-```
-
-The poll lost all ten, always to `#retries`. Across every episode ever run on
-this scenario it has returned the recorded answer zero times out of sixteen,
-which is the point of a hidden profile rather than a surprise: a member voting
-alone has its own facts and the brief, and both point at the decoy.
-
-Deliberation is not reliable here either. Six in ten is what a room of this
-model achieves at this budget, and the four failures all fail the same way,
-described below. The honest summary is that the shape separates the arms
-cleanly and reproducibly — not that deliberation solves it.
-
-### Support is counted; grounds are not weighed
-
-This is the finding worth acting on, and it comes from the rooms that got it
-wrong.
-
-In all four failed episodes of the ten the decisive refutation — the retry path
-shipped disabled, zero retries fired today — was already in the transcript, at
-a sequence every later message could cite. It changed nothing. Members went on
-depositing `!support #retries ^6`, and three grounded supporters carried the
-decoy. A room fails this task in exactly one way, and it is this one.
-
-The library counts *distinct grounded supporters*. It does not, and as a pure
-fold cannot, check that a cited message supports the claim it is cited for. So
-far so correct. But the grammar gives a member no way to say the thing that
-would have mattered: **this evidence refutes that topic**. `!object >N ^M`
-silences one advocate message. Killing a hypothesis with a fact means objecting
-to every advocate separately, one turn each, and a room runs out of budget
-before it runs out of advocates.
-
-A negative evidence-to-topic link — a `!refute #topic ^N` that debits or caps a
-topic's standing rather than silencing one author — is the missing move. It is
-a fold over the same traces and needs no port. Whether it should gate quorum or
-only weight it is a design question and wants an ADR before an implementation.
-
-### Two more things the live rooms showed
-
-**A member's fact can attach to the wrong hypothesis.** The auditor's
-concurrency evidence is compatible with both the true cause and the decoy. In
-the failed rooms the auditor deposited it and proposed `#retries` from it, and
-every later member cited that message as grounds for the decoy. Pooled
-information does not help if it lands under the wrong heading, and nothing in
-the protocol notices.
-
-**Cross-inhibition fires, and it can fire against the truth.** The one live
-`!object` observed across every run was aimed at `#pool` — the correct option —
-arguing that raising the pool masks a duration problem. The mechanism worked
-exactly as specified and removed a supporter from the right answer. It is not
-wrong; it is neutral, and a benchmark that reports only its wins is not
-reporting it.
+See [Benchmarks: live rooms](Benchmarks-live) for the rooms, the two scenario
+designs thrown away before one could separate the arms, and the harness defects
+the runs exposed.
 
 ## A federation of desks
 
@@ -480,12 +352,12 @@ correlation does not cross. They also say what not to expect, because two desks
 sharing a blind spot would confirm each other rather than correct each other,
 and that case is not measured anywhere here.
 
-The scenario runs above are a first step off that synthetic task and are not a
-substitute for it. Four live rooms are an existence proof that a hidden profile
-separates deliberation from a matched-budget poll; they are not a rate, and the
-two rooms that failed did so by pooling their information under the wrong
-hypothesis, which is a failure mode the deterministic arms cannot produce at
-all.
+The scenario runs in [live rooms](Benchmarks-live) are a first step off that
+synthetic task and are not a substitute for it. Four live rooms are an
+existence proof that a hidden profile separates deliberation from a
+matched-budget poll; they are not a rate, and the two rooms that failed did so
+by pooling their information under the wrong hypothesis, which is a failure
+mode the deterministic arms cannot produce at all.
 
 Nothing about long rooms.
 [Conformity](https://en.wikipedia.org/wiki/Asch_conformity_experiments) in a

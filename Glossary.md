@@ -76,7 +76,7 @@ in full.
 | **Decided %** | the share of rooms that terminated with a topic carried | [Benchmarks](Benchmarks) |
 | **Correct %** | the share of all rooms, undecided ones included, that landed on the genuinely best option | [Benchmarks](Benchmarks) |
 | **ns/step** | one call to `step` over a live transcript, with participant time excluded | [Benchmarks](Benchmarks) |
-| **Live mode** | the same harness driving real agent CLIs, one process per authorized turn | [Benchmarks](Benchmarks) |
+| **Live mode** | the same harness driving real agent CLIs, one process per authorized turn | [Benchmarks: live rooms](Benchmarks-live) |
 | **Federation** | several desks deciding one question, each with a blind spot of its own, reachable only by referral | [Benchmarks](Benchmarks#a-federation-of-desks) |
 | **Stranded answer** | a referred answer that arrives after the desk that asked has already decided | [Cross-desk referral](Cross-desk-referral) |
 

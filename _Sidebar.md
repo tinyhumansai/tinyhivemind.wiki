@@ -21,6 +21,7 @@
 - [Transactive memory](Transactive-memory)
 - [Episode policy](Episode-policy)
 - [Benchmarks](Benchmarks)
+- [Benchmarks: live rooms](Benchmarks-live)
 - [Benchmarks: delegation](Benchmarks-delegation)
 
 **Working on it**
