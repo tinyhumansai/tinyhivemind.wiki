@@ -51,9 +51,9 @@ does not replay exactly.
 ## The floor those mechanics run on
 
 The swarm needs a room, so the other two crates own that: who is here, what a
-desk is and who sits on it, who `@this` refers to, and what one participant
-sees of a transcript several participants wrote. Each answer is a fold over
-data you already hold, and there is no IO anywhere in it.
+desk is and who sits on it, who an authored mention addresses, and what one
+participant sees of a transcript several participants wrote. Each answer is a
+fold over data you already hold, and there is no IO anywhere in it.
 
 - [Desks and rosters](Desks-and-rosters)
 - [Mentions](Mentions)

@@ -12,8 +12,11 @@ in full.
 | **Roster** | a borrowed snapshot of the agents and people present | [Desks and rosters](Desks-and-rosters), [`roster/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/roster) |
 | **Lead** | the first member of a desk who has not been retired | [Desks and rosters](Desks-and-rosters) |
 | **General** | the default desk, which has four stored spellings and one identity | [Desks and rosters](Desks-and-rosters), [`chat/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/chat) |
-| **Mention** | an `@` span resolved against the live roster and desks into a typed target | [Mentions](Mentions), [`mention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/mention) |
-| **Quiet mention** | a mention left visible in the text but not acted on, usually because its target is stale | [Mentions](Mentions) |
+| **Mention** | an `@` span resolved against the live roster and desks into a typed target | [Mentions](Mentions), [grammar reference](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/grammar-mentions.md), [`mention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/mention) |
+| **Alias** | a name a mention may be written with: an agent id or display name, a person label or its ASCII slug, a desk id or name, or `everyone`/`channel`/`here`; matched case-insensitively, and always resolved to the record's canonical id | [Mentions](Mentions), [grammar reference](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/grammar-mentions.md) |
+| **Desk sigil** | `@#name`, which restricts a mention's lookup to desks so a person or agent of the same name cannot shadow it | [Mentions](Mentions) |
+| **Quiet mention** | a mention left visible in the text but not acted on, usually because its target is stale, a repeat of a target already pinged, or past `MENTION_CAP` | [Mentions](Mentions) |
+| **Fail closed** | the rule both grammars share: an unknown, ambiguous or malformed token resolves to nothing rather than to an error or a guess | [grammar reference](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/grammar.md) |
 | **Projection** | the fold from a shared multi-speaker transcript into one viewer's history | [Transcript projection](Transcript-projection), [`session/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/session) |
 | **Attribution** | carrying the author and their label on every projected message, so an agent never reads a peer's words as its own | [Transcript projection](Transcript-projection) |
 | **Watermark** | the caller-owned sequence marking what an agent has already been shown | [Transcript projection](Transcript-projection), [watermark](https://en.wikipedia.org/wiki/Watermark_%28data_synchronization%29) |
@@ -29,8 +32,11 @@ in full.
 | term | what it means here | where it comes from |
 | --- | --- | --- |
 | **Stigmergy** | coordination through traces in a shared medium, never through messages between agents; the transcript is the medium | [Stigmergy](https://en.wikipedia.org/wiki/Stigmergy), [Grassé 1959](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9) · [Trace grammar](Trace-grammar) |
-| **Trace** | one typed deposit read out of a marker line: propose, support, object, refute, evidence, question, commit, or defer | [Trace grammar](Trace-grammar), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
-| **Topic** | a proposal identity that support and objection attach to, written `#name` | [Trace grammar](Trace-grammar) |
+| **Trace** | one typed deposit read out of a marker line: propose, support, object, refute, evidence, question, commit, or defer | [Trace grammar](Trace-grammar), [grammar reference](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/grammar-traces.md), [`trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) |
+| **Marker** | the line-leading `!kind` that deposits a trace; recognised only at the start of a line and outside a fenced block | [Trace grammar](Trace-grammar) |
+| **Topic** | a proposal identity that support and objection attach to, written `#name`; an opaque verbatim string, so two spellings are two topics | [Trace grammar](Trace-grammar) |
+| **Citation** | `^N`, a sequence named as grounds; may repeat, recorded once each in authored order, and read wherever it appears after the kind | [Trace grammar](Trace-grammar) |
+| **Target** | `>N`, the message an objection is aimed at; an objection naming none parses and silences nobody | [Trace grammar](Trace-grammar) |
 | **Grounded** | support that cites a message; ungrounded support joins neither the supporter set nor the weight | [Hive episodes](Hive-episodes) |
 | **Evidentially grounded** | support whose citation chain reaches a stated fact rather than another opinion; optional, and off by default | [Information cascade](https://en.wikipedia.org/wiki/Information_cascade) · [Benchmarks](Benchmarks) |
 | **Salience** | a trace's pull on the room's attention: decaying recency, plus importance, plus caller-supplied relevance | [Generative Agents](https://arxiv.org/abs/2304.03442) · [`salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/salience) |

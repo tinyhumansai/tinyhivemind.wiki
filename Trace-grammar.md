@@ -9,6 +9,11 @@ nothing in
 [`src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace)
 dispatches anything.
 
+This page is the narrative. The complete grammar — the lexical rules, every
+qualifier, the fence-masking algorithm, a worked-examples table, and what is
+deliberately left out — is in
+[the grammar reference](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/grammar-traces.md).
+
 ## One marker line
 
 ```text
@@ -19,6 +24,13 @@ A marker is recognised only at the start of a line, ignoring leading
 whitespace, and only outside a fenced code block. Inline backticks need no
 masking, since a marker preceded by a backtick is by definition not line
 leading.
+
+That layout is the convention rather than the rule. The qualifiers are read
+wherever they appear after the kind, so `!support #a because ^3` cites 3. What
+*is* a rule is that a line is split on whitespace and nothing else, so
+punctuation is part of whatever it touches: `!propose #stage.` names the topic
+`stage.`, which is not the topic `stage`, and support for the two never adds
+up. The kind itself is matched verbatim, so `!Propose` is prose.
 
 ```text
 !propose #stage Stage the rollout across three regions.
@@ -44,7 +56,10 @@ Note what `object` does. It names a message, not a topic, and it removes that
 message's author from the supporter set of the topic they were advocating. That
 is [cross-inhibition](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29),
 and [Episode policy](Episode-policy) has the numbers on why the asymmetry is
-load bearing.
+load bearing. It follows that an `!object` without a `>target` names nobody: the
+line parses and deposits a trace, and silences no one. Unlike `refute` and
+`defer` it is not rejected outright, because an objection with nothing to
+inhibit is inert rather than dangerous.
 
 ## `refute`, and why it is off by default
 
