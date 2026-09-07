@@ -442,12 +442,28 @@ was used on none of 240 turns although it sat in every prompt's move list.
 Putting a reasoning model on the expert seat cost eight times as much and scored
 0 of 8. See [Benchmarks: delegation](Benchmarks-delegation).
 
+## Private exchange, and what it is worth
+
+A third family of arms asks whether letting two members say something the desk
+cannot read makes the room decide better. The short version: a private exchange
+that spends a floor turn costs **-16.9** on a hidden profile, and the reason is
+not privacy — an arm that writes the identical words and *discards* the answer
+loses more. The cost is the turn. Charge it differently and the sign flips: an
+aside riding alongside the turn that authored it is `+0.5`, and exchange rounds
+held off the floor reach `+3.2` at twenty private rows an episode. Free pooling
+bounds the whole question at **`+30.8`** — the largest effect anywhere in this
+benchmark, and in *fewer* turns. Uniform rooms are a null throughout.
+
+See [Benchmarks: private exchange](Benchmarks-private-exchange).
+
 ## Reproducing
 
 ```sh
 cargo run --release -p tinyhivemind-hive --example bench                      # the table above
 cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000
 cargo run --release -p tinyhivemind-hive --example bench -- --agents 8
+cargo run --release -p tinyhivemind-hive --example bench -- --hidden-profile --blind-evidence --budget 40 --episodes 2000
+cargo run --release -p tinyhivemind-hive --example bench -- --hidden-profile --blind-evidence --budget 40 --episodes 2000 --exchange-cap 8
 cargo run --release -p tinyhivemind-hive --example bench -- --quorum 5        # unanimity
 cargo run --release -p tinyhivemind-hive --example bench -- --no-blind        # the cascade
 cargo run --release -p tinyhivemind-hive --example bench -- --sweep           # the policy grid
