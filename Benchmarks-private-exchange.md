@@ -18,14 +18,14 @@ Every arm below writes the same words to the same peers; they differ only in
 what the exchange *costs* and when it happens. Hidden profile, budget 40, 2000
 rooms, paired bootstrap against the same rooms without the move:
 
-| arm | what it is | vs `hive+` | private rows/ep |
+| arm | what it is | vs `hive+` | model calls/ep |
 | --- | --- | --- | --- |
 | `hive+fact` | one check, **spending a floor turn** | `-16.9 [-18.9, -15.1]` | — |
 | `hive+mute` | the same turn, answer discarded | `-15.7 [-17.6, -13.8]` | — |
 | `hive+along` | the same check **riding alongside** a turn | `+0.5 [+0.1, +0.9]` | — |
 | `hive+share` | the same, spent continuously | `+1.4 [+0.4, +2.4]` | — |
-| `hive+rounds` | exchange rounds **off the floor** | `+3.2 [+1.8, +4.5]` | 20.0 |
-| `hive+quiet` | those rounds, saying nothing | `+0.0 [+0.0, +0.0]` | 20.0 |
+| `hive+rounds` | exchange rounds **off the floor** | `+3.2 [+1.8, +4.5]` | 45.0 |
+| `hive+quiet` | those rounds, saying nothing | `+0.0 [+0.0, +0.0]` | 45.0 |
 | `hive+pooled` | every reading and fact, free — the ceiling | `+30.8 [+28.9, +32.9]` | — |
 
 Four things fall out, and each is a control rather than an argument.
@@ -49,7 +49,7 @@ That is a seventeen-point swing bought by changing nothing about the exchange.
 Taking the floor out of it entirely — members contacting each other in rounds
 *between* turns, bounded by an explicit host-set budget
 ([ADR 0012](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0012-an-exchange-round-spends-model-calls-not-turns.md))
-— reaches `+3.2` at twenty private rows an episode. That price is displayed in a
+— reaches `+3.2` at forty-five model calls an episode. That price is displayed in a
 column of its own rather than folded into `cost/ep`: a round is *n* model calls,
 and a mechanism whose cost a table hides would be worse than one that loses.
 
@@ -58,7 +58,7 @@ standing and no budget, but it does consume a sequence number, and salience
 decays over raw sequence distance — so an exchange could in principle change who
 speaks next without its content mattering. `hive+quiet` and `hive+hush` write the
 identical rows and discard every answer: both are `+0.0 [+0.0, +0.0]`, at up to
-twenty rows an episode. Every point gained is information.
+forty-five calls an episode. Every point gained is information.
 
 **Uniform rooms are a null throughout.** Every exchange arm sits inside its
 interval at both budgets. A room whose members differ only by independent noise

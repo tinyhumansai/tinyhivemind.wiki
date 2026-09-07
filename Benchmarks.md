@@ -450,7 +450,7 @@ that spends a floor turn costs **-16.9** on a hidden profile, and the reason is
 not privacy — an arm that writes the identical words and *discards* the answer
 loses more. The cost is the turn. Charge it differently and the sign flips: an
 aside riding alongside the turn that authored it is `+0.5`, and exchange rounds
-held off the floor reach `+3.2` at twenty private rows an episode. Free pooling
+held off the floor reach `+3.2` at forty-five model calls an episode. Free pooling
 bounds the whole question at **`+30.8`** — the largest effect anywhere in this
 benchmark, and in *fewer* turns. Uniform rooms are a null throughout.
 
