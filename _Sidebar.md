@@ -13,6 +13,7 @@
 - [Transcript projection](Transcript-projection)
 - [Threads](Threads)
 - [Recall](Recall)
+- [Private asides](Private-asides)
 - [Responder ladder](Responder-ladder)
 
 **Hive mechanics**
@@ -23,6 +24,7 @@
 - [Benchmarks](Benchmarks)
 - [Benchmarks: live rooms](Benchmarks-live)
 - [Benchmarks: delegation](Benchmarks-delegation)
+- [Benchmarks: private exchange](Benchmarks-private-exchange)
 
 **Working on it**
 - [Host integration](Host-integration)
