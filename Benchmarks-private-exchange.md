@@ -58,7 +58,7 @@ standing and no budget, but it does consume a sequence number, and salience
 decays over raw sequence distance — so an exchange could in principle change who
 speaks next without its content mattering. `hive+quiet` and `hive+hush` write the
 identical rows and discard every answer: both are `+0.0 [+0.0, +0.0]`, at up to
-forty-five calls an episode. Every point gained is information.
+forty-five model calls an episode. Every point gained is information.
 
 **Uniform rooms are a null throughout.** Every exchange arm sits inside its
 interval at both budgets. A room whose members differ only by independent noise
