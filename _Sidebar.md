@@ -23,6 +23,7 @@
 - [Episode policy](Episode-policy)
 - [Benchmarks](Benchmarks)
 - [Benchmarks: delegation](Benchmarks-delegation)
+- [Benchmarks: live rooms](Benchmarks-live-rooms)
 - [Benchmarks: private exchange](Benchmarks-private-exchange)
 
 **Working on it**
