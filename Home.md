@@ -36,7 +36,8 @@ which includes the control most such claims are missing.
 `tinyhivemind-hive` is where the swarm mechanisms live. Agents deposit typed
 markers in the transcript, salience decays, support accumulates until an option
 carries a quorum, a grounded objection silences an advocate rather than
-debiting an option, and whoever bids highest takes the floor. The episode ends
+debiting an option, and the highest bidders take the floor together, in a
+bounded round. The episode ends
 as converged, deadlocked, exhausted, or idle, and never authorizes a round
 wider than its policy bound.
 
