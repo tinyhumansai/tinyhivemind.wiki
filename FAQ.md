@@ -29,20 +29,24 @@ the sources.
 What it is not is an emergent-intelligence claim. See the question below about
 whether a room gives better answers.
 
-**Why is there no fan-out?**
+**Why is fan-out bounded rather than free?**
 
 Because the failure mode of a naive hive mind is a message that starts N turns
-with no approval anywhere in sight. `HiveStep::Speak` carries exactly one
-`HiveTurn` and there is no variant that carries two, so the rule holds as a
-type invariant.
+with no approval anywhere in sight. `HiveStep::Speak` carries a **round** — as
+many `HiveTurn`s as the episode authorized, never more than `round_width`, and
+`round_width: 1` is the sequential episode that reproduces every recorded
+number bit-for-bit. The *bound* is the type invariant; the serialization was
+never the thing worth protecting.
 
-There is also an empirical reason. Sparse communication topologies match or
-beat fully connected ones in
+There is also an empirical reason for keeping the bound small. Sparse
+communication topologies match or beat fully connected ones in
 [multi-agent debate](https://arxiv.org/abs/2305.14325) at much lower cost, and
-parallel fan-out wins only on genuinely decomposable work. The one thing
-fan-out buys that matters here is independence, and that is bought as
-`Visibility::Blind`, a filter on the projection, for the cost of a flag. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
+parallel fan-out wins on genuinely decomposable work — a task with independent
+facets, not a room arguing over one option. What concurrency buys *inside* a
+decision is independence, and that is the same thing `Visibility::Blind` buys:
+members writing simultaneously cannot read each other, so a concurrent round is
+a blind round by construction. See [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md),
+which supersedes [ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
 
 **Does a room of agents actually give better answers?**
 

@@ -113,7 +113,8 @@ architecture, in which "demons" shout with a volume proportional to how well
 they match, and a decision demon takes the loudest. It is the
 response-threshold model arrived at from the artificial intelligence side
 rather than the entomology side, and taking the loudest one is exactly the
-argmax that enforces one message, one turn.
+argmax the floor is decided by — now a top-`k` selection, since a round may
+carry several.
 
 - [Pandemonium architecture](https://en.wikipedia.org/wiki/Pandemonium_architecture)
 - [Arg max](https://en.wikipedia.org/wiki/Arg_max)
@@ -300,8 +301,11 @@ beat fully connected ones in multi-agent debate at substantially lower cost.
 That finding, together with the conformity results above, is the empirical half
 of the argument in
 [ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md);
-the other half is that a type carrying two authorized speakers would make the
-charter's one-message-one-turn rule unenforceable.
+the other half was that a type carrying two authorized speakers would make the
+charter's rule unenforceable. [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md)
+supersedes that second half — a round carries a bounded set of turns and the
+*bound* is what the type enforces — and leaves the first half standing, which
+is why `round_width` has a small finite default rather than none.
 
 ## Long context, and why the window is not the fix
 

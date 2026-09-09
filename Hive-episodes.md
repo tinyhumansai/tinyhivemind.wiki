@@ -28,7 +28,7 @@ implementation is
 
 ```rust
 pub enum HiveStep {
-    Speak { turn: Box<HiveTurn> },
+    Speak { turns: Vec<HiveTurn>, next_state: Box<EpisodeState> },
     Converged { topic: TopicId, standing: Box<TopicStanding> },
     Deadlocked { topics: Vec<TopicId> },
     Exhausted { spent: u32 },
@@ -36,10 +36,15 @@ pub enum HiveStep {
 }
 ```
 
-There is deliberately no variant carrying more than one turn. `HiveTurn` holds
-one `agent_id`, one phase, one visibility, one reason it won the floor, and the
-state to commit afterwards. The one-message-one-turn rule is a type invariant
-here rather than a convention somebody has to remember.
+`Speak` carries a **round**: the turns authorized to run concurrently, at most
+`round_width` of them, plus the single state the episode takes once all of them
+are appended. Each `HiveTurn` holds one `agent_id`, one phase, one visibility,
+one reason it won the floor, and the watermark it reads the transcript at.
+
+The bound is the type invariant, not the serialization — a round can never
+start more turns than the policy authorized, and `round_width: 1` is the
+sequential episode that reproduces every recorded number bit-for-bit. See
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
 
 An episode always terminates, and it always terminates for a reason it can
 name. [`Deadlocked`](https://en.wikipedia.org/wiki/Deadlock) and `Exhausted`
@@ -155,14 +160,15 @@ sequence is strictly greater than that boundary, so a trace that happens to
 share the carried topic and predates the commit turn cannot be misread as
 evidence that turn recorded a decision.
 
-## Visibility, and why there is no fan-out
+## Visibility, and what fan-out is actually for
 
 ```rust
 pub enum Visibility { Blind, Full }
 ```
 
-A hive mind is normally built as fan-out: publish a task, wake N agents, gather
-the replies. This crate does not, and the reasoning is not only about safety.
+A hive mind is normally built as unbounded fan-out: publish a task, wake N
+agents, gather the replies. This crate authorizes a **bounded round** instead,
+and the reasoning is not only about safety.
 
 Sparse communication topologies match or beat fully connected ones in
 [multi-agent debate](https://arxiv.org/abs/2305.14325) at much lower cost.
@@ -170,18 +176,22 @@ Sparse communication topologies match or beat fully connected ones in
 with interaction time, so convergence is a warning signal as much as a success
 signal, which is the same concern
 [groupthink](https://en.wikipedia.org/wiki/Groupthink) names in people.
-Parallel fan-out wins only on genuinely decomposable work, and a room choosing
-between options is not that.
+Parallel fan-out wins on genuinely decomposable work, and a room choosing
+between *options* is not that — a task with several independent *facets* is,
+and there one seat per facet beats a single agent from two facets on
+([Task variety](Task-variety)).
 
-The one thing fan-out really buys is independence: a first position formed
-without sight of peers. This crate buys that as `Visibility::Blind`, a filter
-on what one turn sees, which costs a projection flag instead of concurrency.
+What fan-out really buys inside one decision is independence: a first position
+formed without sight of peers. This crate buys that as `Visibility::Blind`, a
+filter on what one turn sees — and a concurrent round *is* a blind round, since
+members writing simultaneously cannot read each other. The filter and the
+concurrency turn out to be the same mechanism seen from two sides.
 
 It is worth 24 points of accuracy in the benchmark. Without it, rooms
 [cascade](https://en.wikipedia.org/wiki/Information_cascade) onto whatever was
-proposed first and land level with a single agent. See [Benchmarks](Benchmarks)
-and
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
+proposed first and land level with a single agent. See [Benchmarks](Benchmarks),
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md)
+and [ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
 
 ## What this is not
 

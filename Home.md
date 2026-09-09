@@ -87,10 +87,38 @@ is the control
 [Condorcet's jury theorem](https://en.wikipedia.org/wiki/Condorcet%27s_jury_theorem)
 says should be hard to beat.
 
+## The shape to reach for
+
+A room is not a longer agent. It is a **wider** one, and the benchmark is
+specific about where that line falls.
+
+- **One task: one agent, compacting.** On work that merely gets *longer* — a
+  chain of decisions on one accumulating window — a single agent that compacts
+  by a superseding account wins at every horizon and every window, at a seventh
+  of the depth. Reaching for a room there buys a protocol you do not need.
+  ([Long-horizon tasks](Long-horizon-tasks))
+- **Two or more facets: one seat each.** On work that gets *wider* — several
+  sub-decisions at once, each wanting different attention — it flips. A seat per
+  facet holds only its own facet, so its accuracy is **flat in width** (77.9% at
+  one facet and at eight) where a soloist's decays, and eight facets cost two
+  rounds rather than eight. ([Task variety](Task-variety))
+
+The crossover is at **two**. At one facet the two are identical to the decimal,
+and the advantage above it is entirely the context window: at an unbounded one
+every arm scores the same. It is also bought by dividing the work along a line
+where **competence differs** — divide it anywhere else and the effect vanishes,
+and split it without pooling what the room knows about each piece and you do
+worse than not splitting at all.
+
 ## One rule worth stating up front
 
-One message triggers one turn. `@everyone` resolves to a list named in that
-turn's context, not to a turn per member. No type in this library can carry two
-authorized speakers, so the rule holds by construction rather than by
-discipline. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
+One message triggers one **round**, of bounded width. A step may authorize
+several turns to run concurrently — seats are async sessions and the algebra
+says so — but never more than `round_width`, and never without an approval in
+sight. The bound is the invariant; the serialization never was, and
+`round_width: 1` is the sequential episode that reproduces every recorded
+number bit-for-bit. See
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md),
+which supersedes
+[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md)
+on the terms ADR 0002 itself set.

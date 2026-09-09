@@ -181,9 +181,9 @@ Turning it off, five members, 5000 rooms:
 With full visibility from the first turn the room cascades onto whatever was
 proposed first and lands level with a single agent. That is an
 [information cascade](https://en.wikipedia.org/wiki/Information_cascade), and
-`Visibility::Blind` is what prevents it, bought as a filter on the projection
-rather than as concurrency. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
+`Visibility::Blind` is what prevents it — a filter on the projection, and the
+same thing a concurrent round buys, since simultaneous writers cannot read each
+other. See [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md) and [ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
 
 ### Across desk sizes
 

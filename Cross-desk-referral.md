@@ -42,13 +42,16 @@ A referral that crosses always lands on the target desk's channel, never in a
 thread. A thread root is a sequence number in the conversation that owns it, so
 carrying one across would name a message that does not exist.
 
-## Still one message, one turn
+## Still one message, one responder
 
 A desk mention reads like fan-out and is not. `@#platform` resolves to exactly
 one agent — that desk's first effective active member other than the author —
 **before the decision leaves the fold**. There is no variant of
-`ReferralDecision` carrying two, the same way there is none of
-`MentionDispatchDecision` or `HiveStep`.
+`ReferralDecision` carrying two, and none of `MentionDispatchDecision` either.
+
+`HiveStep::Speak` *does* carry several turns, since [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md),
+but that is a deliberation authorizing its own bounded round inside one desk.
+A referral crossing a desk boundary is not that, and does not become it.
 
 `direct_responder` is untouched, so a desk mention still cannot start a turn
 through the ordinary responder ladder. Referral is a separate, opt-in edge.

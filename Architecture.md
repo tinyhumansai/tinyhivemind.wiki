@@ -97,6 +97,9 @@ See [Hive episodes](Hive-episodes).
 
 ## Out of scope
 
-No second journal, no host types, no fan-out, no releases. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md)
-for the fan-out argument and [FAQ](FAQ) for the rest.
+No second journal, no host types, no *unbounded* fan-out, no releases. A round
+may authorize several turns at once, never more than `round_width` and never
+without an approval in sight — the bound is the invariant, and the
+serialization never was. See [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md),
+which supersedes [ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md),
+and [FAQ](FAQ) for the rest.
