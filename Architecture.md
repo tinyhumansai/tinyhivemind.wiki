@@ -82,9 +82,10 @@ source.
 | `trace` | the marker grammar and its read |
 | `salience` | recency decay, importance, and relevance |
 | `quorum` | standings, cross-inhibition, and the consensus predicate |
-| `attention` | the bid each member makes for the floor, and the argmax |
+| `attention` | the bid each member makes for the floor, and the top-`round_width` selection off it |
 | `episode` | the state machine and the visibility filter |
 | `division` | a task's facets, split across the seats that own them, and what each owner reads — the one mechanism here whose default is *on* ([Task variety](Task-variety)) |
+| `directory` | who knows what, folded from grounded deposits and the citations they drew ([Transactive memory](Transactive-memory)) |
 
 It defines no port. A division is `divide(facets, desk_id, roster, desks,
 known, policy) -> Division` and an episode is `step(state, transcript, roster,

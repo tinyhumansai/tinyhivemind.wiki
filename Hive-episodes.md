@@ -106,19 +106,21 @@ neural systems. See
 ### The attention market
 
 Every eligible member computes an urge from the salience field and its own
-affinity, and `floor_holder` takes the
-[argmax](https://en.wikipedia.org/wiki/Arg_max). A member whose urge does not
-reach its
+affinity, and `floor_round` takes the `round_width` highest — the
+[argmax](https://en.wikipedia.org/wiki/Arg_max) generalized to a top-`k`
+selection, and exactly `floor_holder`'s argmax at `round_width: 1`. A member
+whose urge does not reach its
 [response threshold](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects)
-does not bid at all, which is how `Idle` happens. The arrangement is
-[Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture)'s
+does not bid at all, and an empty round is how `Idle` happens. The arrangement
+is [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture)'s
 decision demon and the entomologists' response-threshold model of division of
 labour, which are the same mechanism reached from two directions. See
 [`src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/attention).
 
-Taking the argmax rather than everyone above threshold is what enforces one
-message, one turn. The bound is not checked after the fact. There is no way to
-express two winners.
+Taking the top `round_width` bids rather than everyone above threshold is what
+bounds the round. The bound is the type, not a check applied after the fact:
+`Speak` can never carry more turns than the policy authorized, and there is no
+way to express an unbounded fan-out.
 
 Three corrections fold into the bid rather than sitting beside it. Dominance
 share is measured over grounded, surviving contributions rather than raw

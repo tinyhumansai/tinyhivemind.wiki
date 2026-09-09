@@ -264,7 +264,7 @@ another name), and expensive intentional telling.
 *Neuron* 105(5):776–798 (2020). Parallel specialised processors compete for a
 capacity-limited workspace and the winner is *broadcast* to all of them, with
 ignition all-or-none, self-sustaining, and exclusive by lateral inhibition. That
-is `bids` → `floor_holder` → append, term for term. One message, one turn is not
+is `bids` → `floor_round` → append, term for term. A bounded round is not
 only a safety constraint; it is the architecture a brain uses.
 
 ## Multi-agent language models
@@ -363,8 +363,9 @@ What the `MentionTurnQueue` port is keyed by.
 | [`crates/tinyhivemind-hive/src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) | the stigmergic grammar |
 | [`crates/tinyhivemind-hive/src/salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/salience) | recency decay, importance, relevance |
 | [`crates/tinyhivemind-hive/src/quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum) | standings, cross-inhibition, consensus |
-| [`crates/tinyhivemind-hive/src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/attention) | the bids and the argmax |
+| [`crates/tinyhivemind-hive/src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/attention) | the bids and the top-`round_width` selection |
 | [`crates/tinyhivemind-hive/src/episode/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/episode) | the state machine and the visibility filter |
+| [`crates/tinyhivemind-hive/src/division/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/division) | a task's facets, split across the seats that own them |
 | [`crates/tinyhivemind-hive/examples/bench/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/examples/bench) | the benchmark harness |
 | [`docs/adr/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/docs/adr) | architecture decision records |
 | [`docs/specs/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/docs/specs) | behavior specifications |

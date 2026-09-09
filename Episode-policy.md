@@ -5,6 +5,8 @@ Everything an episode is bounded and tuned by sits in one struct.
 ```rust
 pub struct EpisodePolicy {
     pub turn_budget: u32,
+    pub round_width: u32,
+    pub revealed_width: u32,
     pub blind_round: bool,
     pub dominance_cap: u32,
     pub repetition_cap: u32,
@@ -15,11 +17,19 @@ pub struct EpisodePolicy {
 }
 ```
 
+`round_width` bounds how many turns one round may authorize to run
+concurrently; `revealed_width` is the same bound once the room can see itself
+(`Visibility::Full`), separate because the two have opposite prices — a wide
+*blind* round is free, a wide *revealed* one trades information for depth. See
+[Depth and width](Depth-and-width).
+
 ## The defaults
 
 ```rust
 EpisodePolicy::DEFAULT = EpisodePolicy {
     turn_budget: 12,
+    round_width: 4,
+    revealed_width: 1,
     blind_round: true,
     dominance_cap: 50,
     repetition_cap: 3,

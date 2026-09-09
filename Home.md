@@ -37,8 +37,8 @@ which includes the control most such claims are missing.
 markers in the transcript, salience decays, support accumulates until an option
 carries a quorum, a grounded objection silences an advocate rather than
 debiting an option, and whoever bids highest takes the floor. The episode ends
-as converged, deadlocked, exhausted, or idle, and never authorizes more than
-one speaker at a time.
+as converged, deadlocked, exhausted, or idle, and never authorizes a round
+wider than its policy bound.
 
 It is opt-in and pure. There is no port to implement and no arithmetic that
 does not replay exactly.

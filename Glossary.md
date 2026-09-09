@@ -49,7 +49,7 @@ in full.
 | **Deferral** | `!defer #topic`: an abstention that zeroes its author's directory weight on a topic and promotes it as contested | [Trace grammar](Trace-grammar), [tremble dance](https://en.wikipedia.org/wiki/Waggle_dance) |
 | **Contested topic** | what the bid routes on: the most recent live deferral's topic, or the uncarried standing with the most support | [Hive episodes](Hive-episodes) |
 | **Directory circularity** | the hazard that who spoke becomes who is thought to know; reported as the rank correlation between directory weight and speech share | [Information cascade](https://en.wikipedia.org/wiki/Information_cascade) · [Transactive memory](Transactive-memory) |
-| **Attention market** | every eligible member bids, and the highest bid takes the floor | [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture), [arg max](https://en.wikipedia.org/wiki/Arg_max) |
+| **Attention market** | every eligible member bids, and the top `round_width` bids take the floor together | [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture), [arg max](https://en.wikipedia.org/wiki/Arg_max) |
 | **Response threshold** | the private bar a member's urge must clear before it bids at all | [task allocation in social insects](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects) |
 | **Dominance cap** | the share of grounded, surviving contributions above which a member is damped | [collective intelligence factor](https://doi.org/10.1126/science.1193147) |
 | **Repetition cap** | the number of distinct supporters after which restating a topic scores nothing | [Why multi-agent systems fail](https://arxiv.org/abs/2503.13657) |
@@ -60,6 +60,10 @@ in full.
 | **Deadlocked** | two or more topics carried and nobody can break the tie | [Deadlock](https://en.wikipedia.org/wiki/Deadlock) · [Episode policy](Episode-policy) |
 | **Exhausted** | the turn budget ran out before anything carried | [Episode policy](Episode-policy) |
 | **Idle** | nobody's urge cleared their threshold | [Hive episodes](Hive-episodes) |
+| **Division** | a task's facets, split across the seats that own them; the one mechanism in the crate whose default is *on* | [Task variety](Task-variety), [`division/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/division) |
+| **Facet** | one independent sub-decision of a task, named by the caller and never by the library | [Task variety](Task-variety) |
+| **Assignment** | one facet paired with the seat that owns it, the round it runs in, and why that seat got it | [Task variety](Task-variety), [`division/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/division) |
+| **Owner reason** | why a facet went to its owner: the directory's holder (`Knows`), or a deterministic rotation (`Rotation`) when nobody is known | [Task variety](Task-variety) |
 
 ## The benchmark
 
