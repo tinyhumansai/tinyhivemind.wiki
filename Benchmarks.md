@@ -196,7 +196,11 @@ rather than as concurrency. See
 | 8 | 5 | 24 | 58.4 | 87.3 | 88.6 | 11.32 | 96.9 |
 
 The deliberation beats the matched-budget control at every size, by 1.2 to 3.2
-points, while spending roughly half the turns. Deadlocks are zero throughout.
+points, while spending roughly half the turns. Deadlocks are zero throughout —
+but the margin is decaying, and past eight members it crosses. On a hidden
+profile every floor-bound mechanism reaches **0%** by thirty-two members, and
+only a channel costing no turn survives.
+See [Benchmarks: scale](Benchmarks-scale).
 
 ## What the library costs
 

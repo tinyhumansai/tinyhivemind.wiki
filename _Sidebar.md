@@ -25,6 +25,7 @@
 - [Benchmarks: live rooms](Benchmarks-live)
 - [Benchmarks: delegation](Benchmarks-delegation)
 - [Benchmarks: private exchange](Benchmarks-private-exchange)
+- [Benchmarks: scale](Benchmarks-scale)
 
 **Working on it**
 - [Host integration](Host-integration)
