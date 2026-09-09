@@ -36,8 +36,9 @@ The margin over the control is a few points, and it is meant to be. Independent
 sampling plus a plurality is most of what a room is for, and a protocol that
 could not clear that bar would not be worth its budget.
 
-Those turns are *width*, not depth: `vote`'s fifteen are one concurrent round,
-so it spends about seven times less wall clock. See [Depth and width](Depth-and-width).
+Those turns are *width*, not depth ([Depth and width](Depth-and-width)), and on
+a task with a *horizon* a single agent that compacts well beats the room at every
+length measured ([Long-horizon tasks](Long-horizon-tasks)).
 
 ## What is measured
 
