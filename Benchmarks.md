@@ -36,6 +36,10 @@ The margin over the control is a few points, and it is meant to be. Independent
 sampling plus a plurality is most of what a room is for, and a protocol that
 could not clear that bar would not be worth its budget.
 
+Those turns are *width*, not depth: `vote`'s fifteen are one concurrent round
+and `hive+`'s 6.75 are 6.75 sequential ones, so the control spends about seven
+times less wall clock, not more. See [Depth and width](Depth-and-width).
+
 ## What is measured
 
 A room chooses between several options, exactly one of which is genuinely best.
