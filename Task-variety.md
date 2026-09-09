@@ -11,6 +11,35 @@ what a room is for.
 
 This page is the other half: what happens when a task gets **wider**.
 
+## It is a library mechanism, not a benchmark arm
+
+`tinyhivemind_hive::division` ships the shape:
+
+```rust
+let division = divide(&facets, "engineering", &roster, &desks, Some(&known), DivisionPolicy::DEFAULT)?;
+
+for round in 0..division.depth() {          // what a host actually waits for
+    for assigned in division.round(round) {  // these run at once
+        let mine = division.scoped(&assigned.facet, &transcript);
+        // hand `mine` to `assigned.owner`
+    }
+}
+```
+
+`DivisionPolicy::DEFAULT` **divides**, and follows the
+[transactive-memory directory](Transactive-memory) where it has an opinion on
+who knows a facet. It is the only default in the crate that is on: every other
+opt-in mechanism there was measured and lost or broke even, and this one was
+measured and won. A task of one facet divides into one seat answering alone —
+the rule falling out of the general case rather than a branch beside it, which
+`Division::is_alone` reads.
+
+`Division::scoped` carries the half that actually wins: an owner sees its own
+facet's rows and none of the others'. What it deliberately does *not* do is
+pool — an owner must still see its peers' readings **of its own facet**, and
+putting those rows in front of it is the host's job. See
+[ADR 0015](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0015-the-division-of-labour-is-the-default-shape.md).
+
 ## The regime
 
 `--facets F` runs F independent sub-decisions belonging to one task — a rollout

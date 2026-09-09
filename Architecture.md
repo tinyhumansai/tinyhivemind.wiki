@@ -84,9 +84,11 @@ source.
 | `quorum` | standings, cross-inhibition, and the consensus predicate |
 | `attention` | the bid each member makes for the floor, and the argmax |
 | `episode` | the state machine and the visibility filter |
+| `division` | a task's facets, split across the seats that own them, and what each owner reads — the one mechanism here whose default is *on* ([Task variety](Task-variety)) |
 
-It defines no port. An episode is `step(state, transcript, roster, desks,
-policy) -> HiveStep`, a
+It defines no port. A division is `divide(facets, desk_id, roster, desks,
+known, policy) -> Division` and an episode is `step(state, transcript, roster,
+desks, policy) -> HiveStep`, each a
 [fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29) over
 arguments the caller already holds, and the host does its waiting through the
 three ports it already implements. All arithmetic in it is

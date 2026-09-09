@@ -103,6 +103,11 @@ specific about where that line falls.
   one facet and at eight) where a soloist's decays, and eight facets cost two
   rounds rather than eight. ([Task variety](Task-variety))
 
+`tinyhivemind_hive::division` ships that shape — `divide` folds a task's facets
+across the seats that own them, `Division::scoped` gives each owner its own
+facet and none of the others, and `DivisionPolicy::DEFAULT` is the one default
+in the crate that is **on**.
+
 The crossover is at **two**. At one facet the two are identical to the decimal,
 and the advantage above it is entirely the context window: at an unbounded one
 every arm scores the same. It is also bought by dividing the work along a line
