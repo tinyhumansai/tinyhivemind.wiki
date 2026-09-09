@@ -22,6 +22,9 @@
 - [Episode policy](Episode-policy)
 - [Benchmarks](Benchmarks)
 - [Benchmarks: delegation](Benchmarks-delegation)
+- [Depth and width](Depth-and-width)
+- [Long-horizon tasks](Long-horizon-tasks)
+- [Task variety](Task-variety)
 
 **Working on it**
 - [Host integration](Host-integration)

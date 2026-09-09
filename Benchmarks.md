@@ -37,7 +37,7 @@ sampling plus a plurality is most of what a room is for, and a protocol that
 could not clear that bar would not be worth its budget.
 
 Those turns are *width*, not depth ([Depth and width](Depth-and-width)); on a
-task with a *horizon*, a well-compacting single agent wins ([Long-horizon tasks](Long-horizon-tasks)).
+task with a *horizon* a compacting soloist wins ([Long-horizon tasks](Long-horizon-tasks)), and on one with *variety* the room does ([Task variety](Task-variety)).
 
 ## What is measured
 
