@@ -16,25 +16,97 @@ and [Further reading](Further-reading) has the literature they sit against.
 
 ## Summary
 
-Five agents, four options, 5000 seeded rooms, one core:
+Five agents, four options, 5000 seeded rooms:
 
 ```text
-arm       turns/ep   decided %   correct %       ns/step    episodes/s
-ladder        1.00       100.0        57.6          1109        901660
-vote         15.00       100.0        78.5             0           inf
-hive          6.16        89.7        73.3          2231         62637
-hive+         6.75        99.4        82.1          2278         56641
+arm                quality     speed       thru    conc    tok/ep     tok/s
+ladder               57.6%     2.6s       1.4k     1.0       822       320
+vote                 78.5%     2.6s       1.4k    15.0     12.3k      4.8k
+hive                 73.3%    15.8s        228     1.0      5.7k       363
+hive+                82.1%    17.3s        208     1.0      6.4k       369
+hive+wide            77.1%     8.7s        415     2.3      7.1k       818
+hive+pooled          91.5%    15.6s        231     1.0      5.6k       362
 ```
 
-A tuned deliberation is right 82.1% of the time in 6.75 turns. The
-matched-budget control, given all fifteen turns, reaches 78.5%. One responder
-off the ladder, which is how the system behaves today, reaches 57.6%. The state
-machine costs about 2.3 microseconds per step, six orders of magnitude below a
-model turn.
+A tuned deliberation is right 82.1% of the time. The matched-budget control,
+given all fifteen turns, reaches 78.5%. One responder off the ladder, which is
+how the system behaves today, reaches 57.6%.
+
+**And the deliberation takes six times as long to get there.** `vote` answers
+in one round; `hive+` takes seven. That trade — three and a half points of
+quality for 14 extra seconds and half the tokens — is the actual finding, and
+it was invisible for as long as the table reported the library's nanoseconds
+instead of the system's seconds. Whether it is worth taking depends entirely on
+what the room is deciding, which is what the [grid](#the-grid) is for.
+
+Three things are worth reading off those six rows:
+
+- **A poll is fast and expensive; a deliberation is slow and cheap.** `vote`
+  spends 12.3k tokens in 2.6 seconds and `hive+` spends 6.4k in 17.3. They sit
+  at opposite corners, and which corner is affordable is a property of the
+  deployment rather than of the protocol.
+- **Concurrency buys most of the latency back.** `hive+wide` gives up 5 points
+  against `hive+` and halves the wall clock, doubling throughput. See
+  [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
+- **The ceiling is a long way above all of them.** `hive+pooled` hands every
+  member every peer's reading for free and reaches 91.5% — for *fewer* tokens
+  than `hive+`, because it needs fewer turns. Nobody can deploy it; the gap to
+  it is how much the protocols are still losing in the moving.
 
 The margin over the control is a few points, and it is meant to be. Independent
 sampling plus a plurality is most of what a room is for, and a protocol that
 could not clear that bar would not be worth its budget.
+
+### What the columns are
+
+| column | what it is |
+| --- | --- |
+| **quality** | share of episodes that decided the genuinely best option |
+| **speed** | mean wall clock, brief to decision — a sum over *rounds* |
+| **thru** | episodes one seat pool finishes per hour at that latency |
+| **conc** | mean turns in flight; `1.0` is strictly sequential |
+| **tok/ep** | prompt and completion tokens one episode spends |
+| **tok/s** | the rate those tokens are drawn at |
+
+Five of the six are computed from a **model** of what a turn costs — 42 tokens
+a transcript row, 180 a turn, a 600-token base prompt, 450 ms to first token,
+85 tokens a second decoded. Every run prints that point with the flags that
+reproduce it, and `--calibrate` measures all four against a real endpoint.
+Nothing below should be believed at one setting of those constants that does
+not survive moving them; the constants that can actually reorder an arm are
+named in
+[`COST.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/bench/COST.md).
+
+The library's own cost is reported separately, and is about 2.3 microseconds
+per step — six orders of magnitude below a model turn. It used to share this
+table, where `vote`'s `ns/step 0` and `episodes/s inf` read as "this arm is
+free" rather than "this arm never calls the library".
+
+## The grid
+
+The four questions a host actually asks — what does this do on my kind of
+problem, at my size, at my difficulty, at the concurrency I can afford — are
+one question with four parameters. `--grid` walks the cross product:
+
+```sh
+cargo run --release -p tinyhivemind-hive --example bench -- \
+  --grid --topic all --scale 5,11 --complexity 1,3,5 --concurrency 1,3
+```
+
+Every cell runs the same five systems and reports the same six columns, so a
+row and the row beneath it differ in exactly one axis value. Two results the
+single-point table could not have shown:
+
+**A deliberation is not uniformly better than a poll — it depends on the
+topic.** On a hidden profile, where one member alone holds the fact that rules
+out the decoy everybody else prefers, `hive+` scores 15.3% against the poll's 15.0%
+while `pooled` reaches 92.3% (3000 rooms). The protocol is not moving the deciding fact at
+all on that topic; the information is in the room and stays there.
+
+**Difficulty inverts the ordering.** At complexity 1 every arm but the ladder
+is at or near 100%. At complexity 5 — eight options at ±150 — `hive+` falls to
+43.2% and is *beaten* by the 47.5% poll (3000 rooms). Deliberation helps in the middle of
+the difficulty range and hurts at the end of it.
 
 ## What is measured
 
@@ -115,16 +187,21 @@ Both are opt-in and both are off in `QuorumPolicy::DEFAULT`, and this table is
 why. 5000 rooms, five members, `--noise 90`, everything else at the tuned
 policy:
 
-| arm | turns/ep | decided % | correct % |
-| --- | --- | --- | --- |
-| `vote` | 15.00 | 100.0 | 78.5 |
-| `hive+` | 6.75 | 99.4 | **82.1** |
-| `hive+ref` | 8.99 | 88.6 | 75.0 |
-| `hive+ev` | 10.29 | 60.8 | 55.9 |
+| arm | quality | speed | tok/ep | decided % |
+| --- | --- | --- | --- | --- |
+| `vote` | 78.5% | 2.6s | 12.3k | 100.0 |
+| `hive+` | **82.1%** | 17.3s | 6.4k | 99.4 |
+| `hive+ref` | 75.0% | 23.1s | 9.1k | 88.6 |
+| `hive+ev` | 55.9% | 26.4s | 10.8k | 60.8 |
 
 `!refute` costs seven points and drops the arm below even the vote control.
 `require_evidential` costs twenty-six and fails to decide two episodes in five,
 because a room that has not deposited facts cannot carry anything at all.
+
+Both also cost what they lose twice over: `hive+ref` is a third slower and 42%
+more expensive than `hive+`, and `hive+ev` is half again slower and 69% more
+expensive. An arm that is worse, slower *and* dearer is an easy call, and until
+the table carried tokens and seconds only the first third of that was visible.
 
 The damage scales with how noisy each member's private evaluation is — nothing
 at ±30, six points at ±60, seven at ±90, fifteen at ±120 — and that is the
