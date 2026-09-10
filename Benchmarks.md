@@ -20,12 +20,12 @@ Five agents, four options, 5000 seeded rooms:
 
 ```text
 arm                quality     speed       thru    conc    tok/ep     tok/s
-ladder               57.6%     2.6s       1.4k     1.0       822       320
+ladder               57.6%     5.1s        701     1.0      1.6k       320
 vote                 78.5%     2.6s       1.4k    15.0     12.3k      4.8k
-hive                 73.3%    15.8s        228     1.0      5.7k       363
-hive+                82.1%    17.3s        208     1.0      6.4k       369
-hive+wide            77.1%     8.7s        415     2.3      7.1k       818
-hive+pooled          91.5%    15.6s        231     1.0      5.6k       362
+hive                 73.3%    15.8s        228     1.0      5.3k       336
+hive+                82.1%    17.3s        208     1.0      6.0k       345
+hive+wide            77.1%     8.7s        415     2.3      6.9k       798
+hive+pooled          91.5%    15.6s        231     1.0      5.2k       335
 ```
 
 A tuned deliberation is right 82.1% of the time. The matched-budget control,
@@ -42,7 +42,7 @@ what the room is deciding, which is what the [grid](#the-grid) is for.
 Three things are worth reading off those six rows:
 
 - **A poll is fast and expensive; a deliberation is slow and cheap.** `vote`
-  spends 12.3k tokens in 2.6 seconds and `hive+` spends 6.4k in 17.3. They sit
+  spends 12.3k tokens in 2.6 seconds and `hive+` spends 6.0k in 17.3. They sit
   at opposite corners, and which corner is affordable is a property of the
   deployment rather than of the protocol.
 - **Concurrency buys most of the latency back.** `hive+wide` gives up 5 points
@@ -190,16 +190,16 @@ policy:
 | arm | quality | speed | tok/ep | decided % |
 | --- | --- | --- | --- | --- |
 | `vote` | 78.5% | 2.6s | 12.3k | 100.0 |
-| `hive+` | **82.1%** | 17.3s | 6.4k | 99.4 |
-| `hive+ref` | 75.0% | 23.1s | 9.1k | 88.6 |
-| `hive+ev` | 55.9% | 26.4s | 10.8k | 60.8 |
+| `hive+` | **82.1%** | 17.3s | 6.0k | 99.4 |
+| `hive+ref` | 75.0% | 23.1s | 8.7k | 88.6 |
+| `hive+ev` | 55.9% | 26.4s | 10.4k | 60.8 |
 
 `!refute` costs seven points and drops the arm below even the vote control.
 `require_evidential` costs twenty-six and fails to decide two episodes in five,
 because a room that has not deposited facts cannot carry anything at all.
 
-Both also cost what they lose twice over: `hive+ref` is a third slower and 42%
-more expensive than `hive+`, and `hive+ev` is half again slower and 69% more
+Both also cost what they lose twice over: `hive+ref` is a third slower and 45%
+more expensive than `hive+`, and `hive+ev` is half again slower and 73% more
 expensive. An arm that is worse, slower *and* dearer is an easy call, and until
 the table carried tokens and seconds only the first third of that was visible.
 
