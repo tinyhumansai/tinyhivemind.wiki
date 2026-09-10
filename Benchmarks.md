@@ -20,7 +20,7 @@ Five agents, four options, 5000 seeded rooms:
 
 ```text
 arm                quality     speed       thru    conc    tok/ep     tok/s
-ladder               57.6%     5.1s        701     1.0      1.6k       320
+ladder               57.6%     5.1s        701     1.0      1.9k       361
 vote                 78.5%     2.6s       1.4k    15.0     12.3k      4.8k
 hive                 73.3%    15.8s        228     1.0      5.3k       336
 hive+                82.1%    17.3s        208     1.0      6.0k       345
