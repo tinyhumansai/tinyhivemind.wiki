@@ -21,8 +21,8 @@ let roster = Roster::new(&members, &[], &[]);
 
 Agents and people are distinct on purpose. A person mention cannot start an
 agent turn, and neither can a desk or an `@everyone`. Only a direct, active
-agent mention can, which is [one message, one turn](Hive-episodes) enforced at
-the level where a name is read.
+agent mention can, which keeps direct mention dispatch bounded at the level where a name is
+read. [Hive episodes](Hive-episodes) use a separate bounded round rule.
 
 ## Desks
 

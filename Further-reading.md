@@ -113,7 +113,8 @@ architecture, in which "demons" shout with a volume proportional to how well
 they match, and a decision demon takes the loudest. It is the
 response-threshold model arrived at from the artificial intelligence side
 rather than the entomology side, and taking the loudest one is exactly the
-argmax that enforces one message, one turn.
+argmax that selects one floor holder. `floor_round` extends that selection
+to a bounded episode round.
 
 - [Pandemonium architecture](https://en.wikipedia.org/wiki/Pandemonium_architecture)
 - [Arg max](https://en.wikipedia.org/wiki/Arg_max)
@@ -262,9 +263,9 @@ another name), and expensive intentional telling.
 [Conscious processing and the global neuronal workspace hypothesis](https://www.sciencedirect.com/science/article/pii/S0896627320300520),
 *Neuron* 105(5):776–798 (2020). Parallel specialised processors compete for a
 capacity-limited workspace and the winner is *broadcast* to all of them, with
-ignition all-or-none, self-sustaining, and exclusive by lateral inhibition. That
-is `bids` → `floor_holder` → append, term for term. One message, one turn is not
-only a safety constraint; it is the architecture a brain uses.
+ignition all-or-none, self-sustaining, and exclusive by lateral inhibition. That resembles `bids` followed by `floor_holder` and an appended turn. The
+library also permits bounded concurrent rounds while seats are blind to one
+another.
 
 ## Multi-agent language models
 
@@ -297,11 +298,10 @@ why `defer_cap` exists and why the directory ships off.
 
 On communication topology: sparse topologies have been reported to match or
 beat fully connected ones in multi-agent debate at substantially lower cost.
-That finding, together with the conformity results above, is the empirical half
-of the argument in
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md);
-the other half is that a type carrying two authorized speakers would make the
-charter's one-message-one-turn rule unenforceable.
+That finding and the conformity results inform the visibility policy. The
+current bound is a round with no more than `round_width` blind turns or
+`revealed_width` visible turns. See
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
 
 ## Long context, and why the window is not the fix
 

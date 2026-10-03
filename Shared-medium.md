@@ -56,7 +56,7 @@ explicit about where.
 | --- | --- | --- |
 | **Reviewability** | yes | The whole point. Any participant can re-read any earlier turn, and a decision can be audited back to the messages that carried it. |
 | **Sequentiality** | yes | `Sequence` is a total order the host assigns, so "the next turn" is a reliable signal. Most multi-writer systems have to buy this with vector clocks; a coordinator gives it away. |
-| **Simultaneity** | no | One message, one turn. Nobody writes while anybody else writes. |
+| **Simultaneity** | bounded | A hive round may authorize several turns at once. They receive views that exclude messages their concurrent peers have not yet written. |
 | **Revisability** | **no, deliberately** | A message that changed after it was read would make every `^N` a citation of something that no longer says what it said. Corrections are new records, not edits. |
 | **Cotemporality** | no | There is no clock. Salience decays by *sequence rank*, not by elapsed time. |
 | **Copresence, visibility, audibility** | no | Every cheap back-channel signal of understanding — a nod, an "uh huh", a puzzled look — is unavailable. Acknowledgement has to be written, and writing it costs a turn. |

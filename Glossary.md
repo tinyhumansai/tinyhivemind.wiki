@@ -78,7 +78,7 @@ in full.
 
 | term | what it means here | see |
 | --- | --- | --- |
-| **Port** | a trait the host implements: `SessionLog`, `Selector`, `MentionTurnQueue`, or `ReferralQueue` | [Host integration](Host-integration) |
+| **Port** | a narrow trait the host implements for an enabled feature, including `SessionLog`, `Selector`, `ApprovalGate`, `Digester`, and the dispatch queues | [Host integration](Host-integration) |
 | **Fold** | a pure reduction over arguments the caller already holds; every decision here is one | [fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29), [pure function](https://en.wikipedia.org/wiki/Pure_function) |
 | **Purity guard** | [`assert-pure.sh`](https://github.com/tinyhumansai/tinyhivemind/blob/main/.github/scripts/assert-pure.sh), which fails CI if a pure crate takes on a runtime, transport, or framework | [Development](Development) |
 | **Pointer bump** | the release mechanism: a consumer moves its submodule to a newer commit | [Host integration](Host-integration) |

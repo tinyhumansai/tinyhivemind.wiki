@@ -4,6 +4,7 @@
 - [Home](Home)
 - [Quick start](Quick-start)
 - [Architecture](Architecture)
+- [Integration crates](Integration-crates)
 
 **The algebra**
 - [Shared medium](Shared-medium)

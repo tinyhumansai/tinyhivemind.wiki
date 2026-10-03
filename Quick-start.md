@@ -50,22 +50,44 @@ does not repeat it.
 
 ## Reading a deliberation
 
+The hive crate reads typed markers from attributed transcript rows. This
+example has two proposals and two grounded supporters for `stage`.
+
 ```rust
-use tinyhivemind::{SessionAuthor, SessionMessage, Sequence};
+use tinyhivemind::{SessionAuthor, SessionMessage, Sequence, aside::Audience};
 use tinyhivemind_hive::{
     quorum::{consensus, standings, ConsensusState, QuorumPolicy},
     trace::read,
 };
 
-let traces = read(&transcript);
-let policy = QuorumPolicy { threshold: 2, window: 100, require_grounded: true };
-let standings = standings(&traces, Sequence(4), &policy)?;
+fn said(sequence: u64, author: &str, content: &str) -> SessionMessage {
+    SessionMessage {
+        sequence: Sequence(sequence),
+        author: SessionAuthor::Agent { id: author.into(), label: author.into() },
+        content: content.into(),
+        audience: Audience::Desk,
+        elided: None,
+    }
+}
 
-assert_eq!(consensus(&standings, &policy), ConsensusState::Quorum { topic: "stage".into() });
+let transcript = [
+    said(1, "planner", "!propose #stage Stage the rollout."),
+    said(2, "scout", "!propose #ship Ship it now."),
+    said(3, "critic", "!support #stage ^1 The flag limits exposure."),
+    said(4, "planner", "!support #stage ^1 We can reverse it."),
+];
+let policy = QuorumPolicy { window: 100, ..QuorumPolicy::DEFAULT };
+let standing = standings(&read(&transcript), Sequence(4), &policy)?;
+assert_eq!(
+    consensus(&standing, &policy),
+    ConsensusState::Quorum { topic: "stage".into() },
+);
 ```
 
-A transcript of ordinary conversation folds to an empty medium. Nothing is
-coerced into a vote because it happened to be typed in a room.
+This is a read of the medium, not an episode scheduler. For the latter,
+`step` returns either a bounded round of turns or a named terminal outcome.
+The [hive example](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/hive.rs)
+shows the host loop.
 
 ## Running the examples
 

@@ -13,10 +13,11 @@ the [Glossary](Glossary) for the vocabulary.
 step(state, transcript, roster, desks, policy) -> HiveStep
 ```
 
-That is the entire interface. It is a pure fold over arguments the caller
-already holds. There is no trait here for a host to implement, and no storage:
-`EpisodeState` is returned, never applied, and the caller commits it after its
-turn is durably appended.
+That is the deliberation interface. It is a pure fold over arguments the
+caller already holds. There is no trait here for a host to implement and no
+storage. When `step` authorizes a round, the host appends every turn before
+committing the returned `EpisodeState`. The separate `completion` module
+tracks work until agents explicitly complete it.
 
 Every score inside is
 [fixed-point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) integer, so
@@ -28,18 +29,21 @@ implementation is
 
 ```rust
 pub enum HiveStep {
-    Speak { turn: Box<HiveTurn> },
+    Speak { turns: Vec<HiveTurn>, next_state: Box<EpisodeState> },
     Converged { topic: TopicId, standing: Box<TopicStanding> },
     Deadlocked { topics: Vec<TopicId> },
-    Exhausted { spent: u32 },
+    Exhausted { spent: u32, standings: Vec<TopicStanding>, visibility: Visibility },
     Idle,
 }
 ```
 
-There is deliberately no variant carrying more than one turn. `HiveTurn` holds
-one `agent_id`, one phase, one visibility, one reason it won the floor, and the
-state to commit afterwards. The one-message-one-turn rule is a type invariant
-here rather than a convention somebody has to remember.
+`Speak` authorizes a nonempty, bounded round. Each `HiveTurn` names one
+`agent_id`, phase, visibility, and reason for taking the floor. The round has
+one `next_state`, which charges every authorized speaker. Blind turns are
+bounded by `round_width`; revealed turns are bounded by `revealed_width`.
+The host may run seats in a round concurrently. It commits `next_state` only
+after every turn in that round is durably appended. A width of one gives the
+earlier sequential protocol. See [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
 
 An episode always terminates, and it always terminates for a reason it can
 name. [`Deadlocked`](https://en.wikipedia.org/wiki/Deadlock) and `Exhausted`
@@ -111,9 +115,10 @@ decision demon and the entomologists' response-threshold model of division of
 labour, which are the same mechanism reached from two directions. See
 [`src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/attention).
 
-Taking the argmax rather than everyone above threshold is what enforces one
-message, one turn. The bound is not checked after the fact. There is no way to
-express two winners.
+`floor_holder` returns the highest bid for a single turn; `floor_round`
+returns up to the policy width for an episode round. Every returned seat had to
+clear its response threshold. The bound is part of the selection, so the host
+never receives an unbounded set of speakers.
 
 Three corrections fold into the bid rather than sitting beside it. Dominance
 share is measured over grounded, surviving contributions rather than raw
@@ -127,7 +132,7 @@ the
 and that is a protocol bug rather than a model one. Delegation is the third,
 and the only one that reads a term the transcript had to earn: when a host
 supplies a [directory](Transactive-memory), the member it names on the
-contested topic — and who has taken no position on it — gets one bonus to bring
+contested topic gets one bonus if they have taken no position on it, to bring
 its fact out. It is off unless a directory is supplied, and it stops the moment
 its holder argues the topic.
 
@@ -161,8 +166,10 @@ evidence that turn recorded a decision.
 pub enum Visibility { Blind, Full }
 ```
 
-A hive mind is normally built as fan-out: publish a task, wake N agents, gather
-the replies. This crate does not, and the reasoning is not only about safety.
+A blind round can run several seats at once because each seat's projection
+hides its peers' contributions from that round. Once the room can see its own
+work, the default revealed width is one. Wider revealed rounds trade away the
+chance to read a peer's latest turn.
 
 Sparse communication topologies match or beat fully connected ones in
 [multi-agent debate](https://arxiv.org/abs/2305.14325) at much lower cost.
@@ -170,18 +177,15 @@ Sparse communication topologies match or beat fully connected ones in
 with interaction time, so convergence is a warning signal as much as a success
 signal, which is the same concern
 [groupthink](https://en.wikipedia.org/wiki/Groupthink) names in people.
-Parallel fan-out wins only on genuinely decomposable work, and a room choosing
-between options is not that.
-
-The one thing fan-out really buys is independence: a first position formed
-without sight of peers. This crate buys that as `Visibility::Blind`, a filter
-on what one turn sees, which costs a projection flag instead of concurrency.
+`division::divide` assigns genuinely separate facets to seats. A deliberation
+round instead uses `Visibility::Blind` to form first positions independently,
+then lets later turns inspect the room's work.
 
 It is worth 24 points of accuracy in the benchmark. Without it, rooms
 [cascade](https://en.wikipedia.org/wiki/Information_cascade) onto whatever was
 proposed first and land level with a single agent. See [Benchmarks](Benchmarks)
 and
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
 
 ## What this is not
 

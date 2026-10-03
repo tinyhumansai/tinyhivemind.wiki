@@ -1,8 +1,10 @@
 # Host integration
 
 The host owns storage, transports, model clients, HTTP routes, authorization,
-rendering, and the choice of async executor. tinyhivemind owns none of that and
-never will. What it asks for is four ports, and three of them are optional.
+rendering, and the async executor. Implement only the ports used by the
+features you enable. The session log is needed for live projection; the other
+ports cover selection, queueing, approval, and digest generation. Integration
+crates add their own narrow router or transport boundary.
 
 ## SessionLog
 
@@ -81,9 +83,9 @@ pub trait ReferralQueue: Send + Sync {
 
 Everything `MentionTurnQueue` requires, plus one thing that follows from the
 only difference: **the child turn may run on a different conversation from the
-one that triggered it.** A `Referral` therefore names two — `from`, where the
-trigger was committed, and `to`, where the child turn runs — and the
-idempotency key is `referral.from` plus `referral.key.trigger_sequence`.
+one that triggered it.** A `Referral` therefore names `from`, where the
+trigger was committed, and `to`, where the child turn runs. The idempotency
+key is `referral.from` plus `referral.key.trigger_sequence`.
 
 Revalidate authorization and target availability **on both conversations**. A
 crossing referral writes into a channel its author is not a member of, so a
@@ -93,6 +95,25 @@ One more obligation is yours and has no equivalent in the other ports: when you
 run a child turn that carried a `ReferralOrigin`, pass that origin back in the
 next `ReferralInput`, or the answer has no way home. The library does not
 remember it.
+
+## ApprovalGate and Digester
+
+`ApprovalGate::ask_once` handles a human approval request under a durable
+deduplication key. The pure `approve` fold first returns Allow, Deny, or Ask.
+Only Ask reaches the gate. The host revalidates the committed request and
+policy before creating at most one prompt; the runtime validates any returned
+grant or refusal against the offered scope.
+
+`Digester::digest` receives bounded desk-visible rows and the prior account
+being superseded. The host runs the model and persists the accepted
+`ChannelDigest` as host state. A digest never replaces source rows in the
+session log. See [Recall](Recall) for search and pins, and the
+[digest module](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/digest)
+for the planning and acceptance steps.
+
+`tinyhivemind-embed` also expects a semantic `Router`, and
+`tinyhivemind-typesafe` expects `SystemOneTransport`. These belong to the
+optional routing path described in [Integration crates](Integration-crates).
 
 ## What you own that the library will not do for you
 
@@ -108,7 +129,7 @@ Two more, from the federated live runs, if you enable referral. **A move that is
 not in the list of moves is not offered:** two runs and fifty turns produced
 zero cross-channel messages while `@#deskid` was explained *above* the marker
 list rather than placed *in* it. And **an answering turn needs the answerer's
-own private facts** — without them the only thing a desk can send across a
+own private facts**: without them the only thing a desk can send across a
 channel is its opinion, and in one run a desk exported its wrong hypothesis to
 the one desk that had been reasoning correctly.
 
@@ -156,9 +177,10 @@ for a full re-initialization with a named reason.
 8. If mention dispatch is enabled, `dispatch_mention` decides whether that
 reply may enqueue exactly one more turn, and calls your queue at most once.
 
-For a deliberating room, steps 3 and 5 are replaced by a single `step` call
-that returns the authorized turn along with the state to commit at step 7. See
-[Hive episodes](Hive-episodes).
+For a deliberating room, `step` returns a bounded round. Schedule its
+authorized turns, append every reply, and then commit the single
+`next_state`. Each turn's projection excludes peers writing in that same
+round. See [Hive episodes](Hive-episodes).
 
 ## Pointer bumps are the release
 

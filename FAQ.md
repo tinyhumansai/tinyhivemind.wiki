@@ -2,9 +2,9 @@
 
 **Is this a framework?**
 
-No. There is no runtime to adopt, no executor to inherit, no trait object graph
-to fill in. It is three crates of folds plus four ports, and the widest of
-those ports has one method.
+The six workspace crates provide folds, small host ports, and optional
+adapters. The host owns its executor, agent sessions, and transcript. See
+[Architecture](Architecture) for what each crate provides.
 
 **Is this actually a hive mind, or is that just branding?**
 
@@ -29,20 +29,14 @@ the sources.
 What it is not is an emergent-intelligence claim. See the question below about
 whether a room gives better answers.
 
-**Why is there no fan-out?**
+**Can a hive episode run turns concurrently?**
 
-Because the failure mode of a naive hive mind is a message that starts N turns
-with no approval anywhere in sight. `HiveStep::Speak` carries exactly one
-`HiveTurn` and there is no variant that carries two, so the rule holds as a
-type invariant.
-
-There is also an empirical reason. Sparse communication topologies match or
-beat fully connected ones in
-[multi-agent debate](https://arxiv.org/abs/2305.14325) at much lower cost, and
-parallel fan-out wins only on genuinely decomposable work. The one thing
-fan-out buys that matters here is independence, and that is bought as
-`Visibility::Blind`, a filter on the projection, for the cost of a flag. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md).
+Yes. `HiveStep::Speak` carries a bounded round of turns and one state to
+commit after all of them are appended. The default uses width four during the
+blind opening and width one after peers become visible. A host may use width
+one throughout for sequential turns. The bounds and visibility rules are in
+[Hive episodes](Hive-episodes) and
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
 
 **Does a room of agents actually give better answers?**
 

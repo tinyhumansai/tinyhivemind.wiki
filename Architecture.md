@@ -1,102 +1,61 @@
 # Architecture
 
-Three crates, split by one question: does answering require waiting on
-something?
+The host owns the transcript and assigns a global sequence to every row.
+TinyHiveMind receives snapshots or borrowed views of that data and returns
+decisions. The split between crates follows the kind of work each decision
+needs.
 
-```text
-crates/
-├── tinyhivemind-core/   the pure algebra. No async, no IO, no host types.
-├── tinyhivemind/        the session runtime. Ports a host implements.
-└── tinyhivemind-hive/   bounded group deliberation. Pure, opt-in.
-```
+| crate | responsibility | waiting boundary |
+| --- | --- | --- |
+| `tinyhivemind-core` | desks, roster, mentions, approval rules, responder plans, asides, and dispatch decisions | none |
+| `tinyhivemind` | session projection, briefings, sharing, recall, digest, and host dispatch edges | host ports |
+| `tinyhivemind-hive` | task division, explicit completion, traces, quorum, attention, and bounded episode rounds | none |
+| `tinyhivemind-embed` | conversation kinds, agent registry, and semantic routing composition | a router supplied by the host |
+| `tinyhivemind-typesafe` | System One request and response types, plus the Jev router | `SystemOneTransport` |
+| `tinyhivemind-openhuman` | canonical hive identities bound to existing OpenHuman agents; completion driver | the host executes proposed actions |
 
-If a question can be answered from its arguments, it lives in the core crate.
-If it has to await a read, a write, or a model call, it lives behind a port in
-the runtime crate. When the answer is unclear, the decision goes in core and
-the waiting goes in the runtime. That split is what makes the interesting logic
-testable without a fixture.
+`tinyhivemind` depends on and re-exports `tinyhivemind-core`.
+`tinyhivemind-hive` re-exports the runtime crate. The embedding crates add
+separate integration boundaries; they do not move host storage into the
+algebra. See [Integration crates](Integration-crates).
 
-## tinyhivemind-core
+## One transcript, several views
 
-The algebra. Desks and membership, the roster, the mention grammar and its
-resolution, the responder ladder's decisions, and the fold that projects a
-shared transcript into one viewer's turn history.
+The host's log is the record. A `SessionLog` implementation pages it newest
+first; `project_session` validates those pages, filters conversation and
+audience, and returns chronological, attributed messages for one viewer.
+`SharingState` lets the host deliver later changes from a caller-owned
+watermark. A digest is a bounded account of older, desk-visible rows; the
+original rows remain searchable. [Transcript projection](Transcript-projection)
+and [Recall](Recall) cover those reads.
 
-| module | what it holds |
-| --- | --- |
-| `chat` | conversation identity, and the four stored spellings that mean the default desk |
-| `desk` | desk records and the borrowed overlay fold behind `DeskSet` |
-| `dispatch` | bounded selection of at most one mentioned child turn |
-| `mention` | mention parsing and pure routing choices |
-| `referral` | at most one child turn, which may run on another desk |
-| `roster` | borrowed agent and person identity snapshots |
-| `responder` | deterministic selection of one agent for one message |
-| `error` | the crate-wide `Error` and `Result` |
+The core crate resolves desk membership and mentions from supplied snapshots.
+The runtime crate waits only where a log read, model choice, approval, or
+queue operation is needed. [Host integration](Host-integration) lists each
+port and its contract.
 
-This crate sits on the hot path of every agent turn, so it has to compile in a
-host's default build with no feature flags behind it. It may not depend on an
-async runtime, a transport, an HTTP client, a web framework, a SQL client, a
-git implementation, or `anyhow`. `.github/scripts/assert-pure.sh` asserts that
-in CI, and the enumerated list in that script is the source of truth.
+## One message can authorize a bounded round
 
-The constraint is not only about compile cost. A crate that cannot call out
-cannot grow a path back into its host, which is the layering violation this
-repository exists to fix.
+For ordinary responder selection, the ladder chooses one agent for a message.
+Mention dispatch and referral each authorize at most one child turn from a
+committed reply. A hive episode has a different unit: `HiveStep::Speak` holds
+a nonempty vector of turns and one `next_state`. The vector is bounded by
+`round_width` for a blind round or `revealed_width` for a revealed round.
+The host may schedule the turns concurrently and commits `next_state` only
+after every turn is durably appended. Width one preserves sequential behavior.
+[ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md)
+records this rule.
 
-## tinyhivemind
+`tinyhivemind-hive` is pure and uses fixed-point integer scores. Its
+`completion` module advances on explicit completion or accepted assignments,
+while its deliberation episode uses traces and quorum to settle a topic.
+[Hive episodes](Hive-episodes) explains the latter.
 
-Everything that has to wait, expressed against ports a host implements.
+## Where to look in the source
 
-| module | what it holds |
-| --- | --- |
-| `session` | the `SessionLog` port, the paging walk, and attributed projection |
-| `threads` | a bounded, recency-ordered index of a desk's live threads |
-| `sharing` | continuous transcript sharing over a caller-owned watermark |
-| `responder` | the `Selector` port and model-assisted responder choice |
-| `dispatch` | the mention-dispatch edge and the `MentionTurnQueue` boundary |
-| `referral` | the cross-channel edge and the `ReferralQueue` boundary |
-| `briefing` | ephemeral team initialization, and typed per-turn context |
-
-It depends on the core crate and re-exports it, so a host takes one dependency
-instead of two and the types crossing the boundary are the same types rather
-than structural twins.
-
-Four ports, and nothing else, is the whole surface a host implements:
-`SessionLog`, `Selector`, `MentionTurnQueue`, and — only if it wants agents to
-reach across channels — `ReferralQueue`.
-
-## tinyhivemind-hive
-
-The [swarm](https://en.wikipedia.org/wiki/Swarm_intelligence) mechanisms. It
-answers a different question from the other two: not who responds to this
-message, but how a room of agents reaches a decision at all.
-[Stigmergic](https://en.wikipedia.org/wiki/Stigmergy) traces, decaying
-salience, [quorum sensing](https://en.wikipedia.org/wiki/Quorum_sensing),
-[cross-inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition), and a
-[response-threshold](https://en.wikipedia.org/wiki/Task_allocation_and_partitioning_of_social_insects)
-bid for the floor. [Further reading](Further-reading) traces each one to its
-source.
-
-| module | what it holds |
-| --- | --- |
-| `trace` | the marker grammar and its read |
-| `salience` | recency decay, importance, and relevance |
-| `quorum` | standings, cross-inhibition, and the consensus predicate |
-| `attention` | the bid each member makes for the floor, and the argmax |
-| `episode` | the state machine and the visibility filter |
-
-It defines no port. An episode is `step(state, transcript, roster, desks,
-policy) -> HiveStep`, a
-[fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29) over
-arguments the caller already holds, and the host does its waiting through the
-three ports it already implements. All arithmetic in it is
-[fixed-point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) integer, so
-every payload derives `Eq` and every fold reproduces.
-
-See [Hive episodes](Hive-episodes).
-
-## Out of scope
-
-No second journal, no host types, no fan-out, no releases. See
-[ADR 0002](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0002-hive-episodes-are-sequential.md)
-for the fan-out argument and [FAQ](FAQ) for the rest.
+Each crate's `src/lib.rs` is the public export surface and crate overview.
+Each `src/README.md` indexes feature modules; the module README explains its
+types and constraints. The [specifications](https://github.com/tinyhumansai/tinyhivemind/tree/main/docs/specs)
+record accepted behavior, and the [ADRs](https://github.com/tinyhumansai/tinyhivemind/tree/main/docs/adr)
+record decisions. The code is the authority when a plan or experiment describes
+an earlier version.

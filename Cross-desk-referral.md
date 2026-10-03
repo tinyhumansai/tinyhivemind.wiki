@@ -47,8 +47,8 @@ carrying one across would name a message that does not exist.
 A desk mention reads like fan-out and is not. `@#platform` resolves to exactly
 one agent — that desk's first effective active member other than the author —
 **before the decision leaves the fold**. There is no variant of
-`ReferralDecision` carrying two, the same way there is none of
-`MentionDispatchDecision` or `HiveStep`.
+`ReferralDecision` carrying two, the same way `MentionDispatchDecision` authorizes at most one child turn.
+A hive episode uses a separate bounded round of turns.
 
 `direct_responder` is untouched, so a desk mention still cannot start a turn
 through the ordinary responder ladder. Referral is a separate, opt-in edge.
