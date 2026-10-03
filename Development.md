@@ -4,7 +4,10 @@ Run everything from the repository root.
 
 ## The contract
 
-CI runs exactly these four, so a green local run should mean a green CI run.
+Run these four workspace checks before opening a pull request. CI runs them
+and also checks the default feature build, the standalone OpenHuman example,
+documentation, the declared Rust version, purity, dependency policy, and
+coverage.
 
 ```sh
 cargo fmt --all -- --check
@@ -13,7 +16,7 @@ cargo build --all-targets --all-features
 cargo test --all-features
 ```
 
-Plus the guards:
+The purity and coverage guards are:
 
 ```sh
 .github/scripts/assert-pure.sh
@@ -26,7 +29,7 @@ web framework, SQL client, git implementation, or `anyhow`. The enumerated list
 in that script is the source of truth, and it is not advisory: adding an
 exception to it in order to land a change is not an option.
 
-Every source file must hold at least 90% line coverage.
+CI requires at least 90% line coverage in each source file it measures.
 
 ## Useful subsets
 
@@ -100,9 +103,13 @@ Cargo feature, declare it once in the root `[workspace.dependencies]` if more
 than one crate needs it, and leave a comment above the entry explaining why the
 crate is there and what uses it.
 
-There are no vendored dependencies, and that is deliberate. This repository is
-itself vendored, so anything it vendored in turn would become a nested
-submodule in every consumer.
+No library crate vendors dependencies inside its own directory. The repository
+does record OpenHuman, TinyInference, TinyTools, and TinyJevClient as submodules
+for adapters and examples. OpenHuman has nested dependencies of its own. A host
+that vendors this repository must initialize the relevant submodules and patch
+the adapter's Git dependencies to the same checkout. The
+[OpenHuman crate README](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-openhuman/README.md)
+explains that requirement.
 
 ## Contributing
 

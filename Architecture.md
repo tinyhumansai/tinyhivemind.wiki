@@ -2,22 +2,26 @@
 
 The host owns the transcript and assigns a global sequence to every row.
 TinyHiveMind receives snapshots or borrowed views of that data and returns
-decisions. The split between crates follows the kind of work each decision
-needs.
+decisions. Crates are split by the work they do and by the dependencies they
+need.
 
-| crate | responsibility | waiting boundary |
+| Crate | Responsibility | Waiting boundary |
 | --- | --- | --- |
-| `tinyhivemind-core` | desks, roster, mentions, approval rules, responder plans, asides, and dispatch decisions | none |
-| `tinyhivemind` | session projection, briefings, sharing, recall, digest, and host dispatch edges | host ports |
-| `tinyhivemind-hive` | task division, explicit completion, traces, quorum, attention, and bounded episode rounds | none |
-| `tinyhivemind-embed` | conversation kinds, agent registry, and semantic routing composition | a router supplied by the host |
-| `tinyhivemind-typesafe` | System One request and response types, plus the Jev router | `SystemOneTransport` |
-| `tinyhivemind-openhuman` | canonical hive identities bound to existing OpenHuman agents; completion driver | the host executes proposed actions |
+| `tinyhivemind-core` | Desk membership, roster, mentions, approval and responder decisions | None |
+| `tinyhivemind` | Session projection, sharing, recall, digest, and host dispatch | Host ports |
+| `tinyhivemind-hive` | Task division, explicit completion, traces, quorum, and bounded deliberation rounds | None |
+| `tinyhivemind-embed` | Conversation surfaces and semantic routing | Host-supplied `Router` |
+| `tinyhivemind-typesafe` | System One wire types and `JevRouter` | Host-supplied `SystemOneTransport` |
+| `tinyhivemind-driver` | Validated desk bindings, completion scheduling, and the conducted episode | None; host commits its proposed rows |
+| `tinyhivemind-tools` | Episode tool definitions, call validation, and call records | None |
+| `tinyhivemind-mcp` | The tool record served over MCP on loopback | TCP socket |
+| `tinyhivemind-openhuman` | OpenHuman seat runners and the loop over a host-owned journal | OpenHuman and host `Journal` |
 
 `tinyhivemind` depends on and re-exports `tinyhivemind-core`.
-`tinyhivemind-hive` re-exports the runtime crate. The embedding crates add
-separate integration boundaries; they do not move host storage into the
-algebra. See [Integration crates](Integration-crates).
+`tinyhivemind-hive` re-exports the runtime crate. The
+[crate dependency map](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/crate-dependencies.md)
+gives every direct workspace edge. [Integration crates](Integration-crates)
+explains which pieces a host uses for routing or a completion episode.
 
 ## One transcript, several views
 

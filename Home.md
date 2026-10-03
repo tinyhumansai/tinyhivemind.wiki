@@ -18,7 +18,8 @@ boundaries or [Quick start](Quick-start) for a runnable example.
 | Divide work, track explicit completion, or deliberate by quorum | `tinyhivemind-hive` and [Hive episodes](Hive-episodes) |
 | Route messages across host-neutral conversation surfaces | `tinyhivemind-embed` and [Integration crates](Integration-crates) |
 | Use TypeSafe System One for routing | `tinyhivemind-typesafe` and [Integration crates](Integration-crates) |
-| Bind an existing OpenHuman agent to a desk | `tinyhivemind-openhuman` and [Integration crates](Integration-crates) |
+| Bind agents to a desk and run completion episodes | `tinyhivemind-driver`, `tinyhivemind-tools`, and [Integration crates](Integration-crates) |
+| Run those episodes on OpenHuman agents | `tinyhivemind-openhuman` and [Integration crates](Integration-crates) |
 
 ## How a turn works
 

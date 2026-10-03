@@ -2,9 +2,9 @@
 
 **Is this a framework?**
 
-The six workspace crates provide folds, small host ports, and optional
-adapters. The host owns its executor, agent sessions, and transcript. See
-[Architecture](Architecture) for what each crate provides.
+The workspace crates provide folds, small host ports, and optional adapters.
+The host owns its executor and transcript; an adapter may manage seat sessions.
+See [Architecture](Architecture) for what each crate provides.
 
 **Is this actually a hive mind, or is that just branding?**
 

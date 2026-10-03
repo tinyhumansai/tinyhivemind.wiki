@@ -1,10 +1,11 @@
 # Host integration
 
-The host owns storage, transports, model clients, HTTP routes, authorization,
-rendering, and the async executor. Implement only the ports used by the
-features you enable. The session log is needed for live projection; the other
-ports cover selection, queueing, approval, and digest generation. Integration
-crates add their own narrow router or transport boundary.
+The host owns storage, model clients, application routes, authorization, and
+the async executor. Implement only the ports used by the features you enable.
+The session log is needed for live projection; the other ports cover selection,
+queueing, approval, and digest generation. Integration crates add a router or
+transport boundary. `tinyhivemind-mcp` can open a loopback listener when a
+seat needs MCP; native tool integrations use `tinyhivemind-tools` in process.
 
 ## SessionLog
 
@@ -190,6 +191,13 @@ For a deliberating room, `step` returns a bounded round. Schedule its
 authorized turns, append every reply, and then commit the single
 `next_state`. Each turn's projection excludes peers writing in that same
 round. See [Hive episodes](Hive-episodes).
+
+For a completion episode, bind the desk with `tinyhivemind-driver::BoundHive`,
+then run `tinyhivemind-openhuman::run_episode` over a runner and your `Journal`,
+or step the driver's `Conductor` yourself. The host appends each proposed row
+and reports its sequence. Save `ConductorState` with your application state if
+the episode must resume after a restart. [Integration crates](Integration-crates)
+explains the driver, tool record, and runner choices.
 
 ## Pointer bumps are the release
 
