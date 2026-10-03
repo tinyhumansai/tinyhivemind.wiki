@@ -8,7 +8,7 @@ crates add their own narrow router or transport boundary.
 
 ## SessionLog
 
-Required for anything in the runtime crate.
+Required for live session projection, sharing, search, pins, and other log reads.
 
 ```rust
 pub trait SessionLog: Send + Sync {
@@ -41,11 +41,12 @@ pub trait Selector: Send + Sync {
 ```
 
 It receives a raw message, a canonical desk id, and a bounded candidate list.
-No transcript, no tools, no host handles. It returns text intended to name one
-candidate id, and `accept_selection` accepts it only if it does.
+No transcript, tools, or host handles cross the port. It returns a typed
+`SelectionEvaluation` over those candidates. The runtime validates that
+evaluation before choosing the primary responder.
 
-A selector that is unavailable, disabled, or ambiguous falls back to the
-deterministic first effective member. Nothing breaks when the model is down.
+An absent, failed, or invalid selector result falls back to the desk's
+deterministic effective member.
 
 See [Responder ladder](Responder-ladder).
 
@@ -59,9 +60,9 @@ pub trait MentionTurnQueue: Send + Sync {
 }
 ```
 
-This is the only [idempotency](https://en.wikipedia.org/wiki/Idempotence)
-boundary in the system, and the contract is the strictest of the three. One
-atomic transaction keyed by the bound conversation plus
+This queue is the [idempotency](https://en.wikipedia.org/wiki/Idempotence)
+boundary for a mentioned child turn. Use one atomic transaction keyed by the
+bound conversation plus
 `request.key.trigger_sequence`. Inside it, re-read the stored committed agent
 reply and verify its source, content, conversation and sequence; revalidate
 live feature policy, authorization and target availability; then durably
@@ -70,6 +71,14 @@ for an expected live rejection. A rollback must leave neither an idempotency
 record nor a child turn.
 
 The library owns no journal and does not retry a failure or a refusal.
+
+When you show a refusal to a person or hand it back to an agent, print it with
+`{}` rather than writing your own wording. Every refusal type carries a
+`Display` impl, and the sentences are chosen so that reasons which would
+otherwise let an agent probe the roster (such as an unresolved name or an
+inactive target) come out in identical words while staying distinct under `{:?}`
+for your logs. `{:?}` is the operator's record; `{}` is the agent's sentence.
+See [ADR 0009](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0009-a-refusal-renders-what-the-caller-already-holds.md).
 
 ## ReferralQueue
 

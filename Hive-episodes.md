@@ -54,7 +54,9 @@ than produce an answer nobody supported.
 
 ### Traces
 
-Agents deposit typed markers in the transcript. Nothing addresses anything.
+Agents deposit typed markers in the transcript. The grammar has eight kinds,
+with optional `#topic`, `>target`, and `^cite` fields where each kind permits
+them. Nothing addresses another agent.
 This is [stigmergy](https://en.wikipedia.org/wiki/Stigmergy) in
 [Grassé](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9)'s sense, and
 the transcript is the medium. See [Trace grammar](Trace-grammar) and

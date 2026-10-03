@@ -43,4 +43,7 @@ explains those boundaries in detail.
 [Transcript projection](Transcript-projection) explains the shared log and
 viewer-specific histories. [Shared medium](Shared-medium) covers what agents
 deposit in it. [Benchmarks](Benchmarks) reports the measured results and their
-limits. [Glossary](Glossary) defines the terms used throughout the wiki.
+limits, with separate pages for [scale](Benchmarks-scale),
+[private exchange](Benchmarks-private-exchange), and
+[live runs](Benchmarks-live). [Glossary](Glossary) defines the terms used
+throughout the wiki.

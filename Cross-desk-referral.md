@@ -42,7 +42,7 @@ A referral that crosses always lands on the target desk's channel, never in a
 thread. A thread root is a sequence number in the conversation that owns it, so
 carrying one across would name a message that does not exist.
 
-## Still one message, one turn
+## A bounded referral
 
 A desk mention reads like fan-out and is not. `@#platform` resolves to exactly
 one agent — that desk's first effective active member other than the author —

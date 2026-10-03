@@ -16,25 +16,97 @@ and [Further reading](Further-reading) has the literature they sit against.
 
 ## Summary
 
-Five agents, four options, 5000 seeded rooms, one core:
+Five agents, four options, 5000 seeded rooms:
 
 ```text
-arm       turns/ep   decided %   correct %       ns/step    episodes/s
-ladder        1.00       100.0        57.6          1109        901660
-vote         15.00       100.0        78.5             0           inf
-hive          6.16        89.7        73.3          2231         62637
-hive+         6.75        99.4        82.1          2278         56641
+arm                quality     speed       thru    conc    tok/ep     tok/s
+ladder               57.6%     5.1s        701     1.0      1.9k       361
+vote                 78.5%     2.6s       1.4k    15.0     12.3k      4.8k
+hive                 73.3%    15.8s        228     1.0      5.3k       336
+hive+                82.1%    17.3s        208     1.0      6.0k       345
+hive+wide            77.1%     8.7s        415     2.3      6.9k       798
+hive+pooled          91.5%    15.6s        231     1.0      5.2k       335
 ```
 
-A tuned deliberation is right 82.1% of the time in 6.75 turns. The
-matched-budget control, given all fifteen turns, reaches 78.5%. One responder
-off the ladder, which is how the system behaves today, reaches 57.6%. The state
-machine costs about 2.3 microseconds per step, six orders of magnitude below a
-model turn.
+A tuned deliberation is right 82.1% of the time. The matched-budget control,
+given all fifteen turns, reaches 78.5%. One responder off the ladder, which is
+how the system behaves today, reaches 57.6%.
+
+**And the deliberation takes six times as long to get there.** `vote` answers
+in one round; `hive+` takes seven. That trade — three and a half points of
+quality for 14 extra seconds and half the tokens — is the actual finding, and
+it was invisible for as long as the table reported the library's nanoseconds
+instead of the system's seconds. Whether it is worth taking depends entirely on
+what the room is deciding, which is what the [grid](#the-grid) is for.
+
+Three things are worth reading off those six rows:
+
+- **A poll is fast and expensive; a deliberation is slow and cheap.** `vote`
+  spends 12.3k tokens in 2.6 seconds and `hive+` spends 6.0k in 17.3. They sit
+  at opposite corners, and which corner is affordable is a property of the
+  deployment rather than of the protocol.
+- **Concurrency buys most of the latency back.** `hive+wide` gives up 5 points
+  against `hive+` and halves the wall clock, doubling throughput. See
+  [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md).
+- **The ceiling is a long way above all of them.** `hive+pooled` hands every
+  member every peer's reading for free and reaches 91.5% — for *fewer* tokens
+  than `hive+`, because it needs fewer turns. Nobody can deploy it; the gap to
+  it is how much the protocols are still losing in the moving.
 
 The margin over the control is a few points, and it is meant to be. Independent
 sampling plus a plurality is most of what a room is for, and a protocol that
 could not clear that bar would not be worth its budget.
+
+### What the columns are
+
+| column | what it is |
+| --- | --- |
+| **quality** | share of episodes that decided the genuinely best option |
+| **speed** | mean wall clock, brief to decision — a sum over *rounds* |
+| **thru** | episodes one seat pool finishes per hour at that latency |
+| **conc** | mean turns in flight; `1.0` is strictly sequential |
+| **tok/ep** | prompt and completion tokens one episode spends |
+| **tok/s** | the rate those tokens are drawn at |
+
+Five of the six are computed from a **model** of what a turn costs — 42 tokens
+a transcript row, 180 a turn, a 600-token base prompt, 450 ms to first token,
+85 tokens a second decoded. Every run prints that point with the flags that
+reproduce it, and `--calibrate` measures all four against a real endpoint.
+Nothing below should be believed at one setting of those constants that does
+not survive moving them; the constants that can actually reorder an arm are
+named in
+[`COST.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/bench/COST.md).
+
+The library's own cost is reported separately, and is about 2.3 microseconds
+per step — six orders of magnitude below a model turn. It used to share this
+table, where `vote`'s `ns/step 0` and `episodes/s inf` read as "this arm is
+free" rather than "this arm never calls the library".
+
+## The grid
+
+The four questions a host actually asks — what does this do on my kind of
+problem, at my size, at my difficulty, at the concurrency I can afford — are
+one question with four parameters. `--grid` walks the cross product:
+
+```sh
+cargo run --release -p tinyhivemind-hive --example bench -- \
+  --grid --topic all --scale 5,11 --complexity 1,3,5 --concurrency 1,3
+```
+
+Every cell runs the same five systems and reports the same six columns, so a
+row and the row beneath it differ in exactly one axis value. Two results the
+single-point table could not have shown:
+
+**A deliberation is not uniformly better than a poll — it depends on the
+topic.** On a hidden profile, where one member alone holds the fact that rules
+out the decoy everybody else prefers, `hive+` scores 15.3% against the poll's 15.0%
+while `pooled` reaches 92.3% (3000 rooms). The protocol is not moving the deciding fact at
+all on that topic; the information is in the room and stays there.
+
+**Difficulty inverts the ordering.** At complexity 1 every arm but the ladder
+is at or near 100%. At complexity 5 — eight options at ±150 — `hive+` falls to
+43.2% and is *beaten* by the 47.5% poll (3000 rooms). Deliberation helps in the middle of
+the difficulty range and hurts at the end of it.
 
 ## What is measured
 
@@ -48,8 +120,8 @@ The participants are arithmetic, deliberately. A language model would make the
 numbers unreproducible and would confound protocol quality with model quality.
 What is being measured is whether a policy aggregates information or throws it
 away, which is the question a host has to answer when it configures a desk.
-Real models appear further down, where the claim is only that they can hold the
-protocol.
+Real models appear in [live rooms](Benchmarks-live), where the claim is only
+that they can hold the protocol.
 
 Everything is seeded. The same `--seed` produces the same rooms, the same
 private evaluations, and the same transcripts, so a change in a reported number
@@ -104,7 +176,7 @@ At unanimity, rooms cannot finish. Cross-inhibition removes a silenced advocate
 from a topic's supporter set and does not put them back, so a single grounded
 `!object` makes quorum unreachable for the rest of the episode. Two in five
 episodes then spend their whole budget without deciding. A live three-member
-room hit exactly this, described below.
+room hit exactly this, described in [live rooms](Benchmarks-live).
 
 So: a majority of the desk, and never the whole of it. The benchmark's tuned
 policy computes `threshold = min(agents / 2 + 1, agents - 1)`.
@@ -115,24 +187,30 @@ Both are opt-in and both are off in `QuorumPolicy::DEFAULT`, and this table is
 why. 5000 rooms, five members, `--noise 90`, everything else at the tuned
 policy:
 
-| arm | turns/ep | decided % | correct % |
-| --- | --- | --- | --- |
-| `vote` | 15.00 | 100.0 | 78.5 |
-| `hive+` | 6.75 | 99.4 | **82.1** |
-| `hive+ref` | 8.99 | 88.6 | 75.0 |
-| `hive+ev` | 10.29 | 60.8 | 55.9 |
+| arm | quality | speed | tok/ep | decided % |
+| --- | --- | --- | --- | --- |
+| `vote` | 78.5% | 2.6s | 12.3k | 100.0 |
+| `hive+` | **82.1%** | 17.3s | 6.0k | 99.4 |
+| `hive+ref` | 75.0% | 23.1s | 8.7k | 88.6 |
+| `hive+ev` | 55.9% | 26.4s | 10.4k | 60.8 |
 
 `!refute` costs seven points and drops the arm below even the vote control.
 `require_evidential` costs twenty-six and fails to decide two episodes in five,
 because a room that has not deposited facts cannot carry anything at all.
+
+Both also cost what they lose twice over: `hive+ref` is a third slower and 45%
+more expensive than `hive+`, and `hive+ev` is half again slower and 73% more
+expensive. An arm that is worse, slower *and* dearer is an easy call, and until
+the table carried tokens and seconds only the first third of that was visible.
 
 The damage scales with how noisy each member's private evaluation is — nothing
 at ±30, six points at ±60, seven at ±90, fifteen at ±120 — and that is the
 diagnosis. **A refutation is global where an objection is local.** An `!object`
 removes one advocate from one topic; a `!refute` caps the topic for the whole
 room, so a member firing one on a noisy read removes an option for everybody.
-This is the same neutrality the live rooms showed when their one observed
-`!object` fired against the correct option, with a much larger blast radius.
+This is the same neutrality [the live rooms](Benchmarks-live) showed when their
+one observed `!object` fired against the correct option, with a much larger
+blast radius.
 
 The grid search agrees without being asked: `--sweep` scores 864 policies over
 the same rooms, and **every policy in the top twelve has both knobs off**.
@@ -195,7 +273,11 @@ regardless of whether the blind seats run concurrently. See
 | 8 | 5 | 24 | 58.4 | 87.3 | 88.6 | 11.32 | 96.9 |
 
 The deliberation beats the matched-budget control at every size, by 1.2 to 3.2
-points, while spending roughly half the turns. Deadlocks are zero throughout.
+points, while spending roughly half the turns. Deadlocks are zero throughout —
+but the margin is decaying, and past eight members it crosses. On a hidden
+profile every floor-bound mechanism reaches **0%** by thirty-two members, and
+only a channel costing no turn survives.
+See [Benchmarks: scale](Benchmarks-scale).
 
 ## What the library costs
 
@@ -221,157 +303,28 @@ The remaining cost is dominated by re-reading the transcript on every step,
 which is inherent. An episode is a pure fold with no state cached between
 calls, so a step over a transcript of n messages parses n messages.
 
-## Live agents
+## Live rooms
 
 `--agent-cmd` swaps the simulated participants for a real agent CLI, one
-process per authorized turn. These runs used [opencode](https://opencode.ai)
-1.18.25 against OpenRouter:
+process per authorized turn. Those runs assert nothing about accuracy — a
+handful of live episodes could not measure one — but they establish that real
+models hold the trace grammar, and they surfaced a set of host-side obligations
+the simulation cannot see: one idea proposed twice under two topic names, a
+`!commit` written while the room was still deliberating, dropped sigils, and a
+question restated four turns running. Each fix is one a host owes its agents
+rather than something the library can impose.
 
-```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
-  --agent-cmd "opencode run --pure -m openrouter/~openai/gpt-mini-latest" --agents 5
-```
+`--scenario` then gives the room a problem with a recorded answer. On
+`checkout-503`, a [hidden profile](https://en.wikipedia.org/wiki/Hidden_profile)
+whose answer needs four facts held by four different members, deliberation
+reached it in six episodes of ten while the independent poll reached it in none
+of sixteen. Every failed room failed the same way — the fact that killed the
+decoy was in the transcript and changed nothing — which is the argument for a
+`!refute` that debits a topic rather than an author.
 
-They assert nothing. The deterministic arms measure the protocol, and a handful
-of live episodes could not measure anything. What they establish is that real
-models hold the trace grammar, and what they surfaced is a set of host-side
-obligations the simulation cannot see. All four were fixed in the harness, and
-each fix is one a host owes its agents rather than something the library can
-impose:
-
-| what happened live | the fix |
-| --- | --- |
-| Models coined `#rollout` and `#rollout-strategy` for one idea; support split across two names never adds up to a quorum. | The prompt names the options already on the floor, folded through the library's own `standings`, with how many supporters each holds and how many it needs. |
-| Four consecutive turns restated the same `!question` verbatim. `repetition_cap` damps a restated support and cannot see this. | The prompt shows a participant its own last line and asks for something that moves the room on. |
-| Models wrote `!commit` while the room was still deliberating, which adds no supporter; one episode spent its whole budget recording a decision it never reached. | The prompt offers only the moves that count in the turn's phase, so `!commit` appears only under `Phase::Commit`. |
-| Four of five proposals dropped the `#`, so the lines named no topic and deposited nothing. | The grammar's sigils are called out explicitly, with a right and a wrong example. |
-
-A three-member room also exhausted its budget before the policy fix above,
-because a threshold of three on a three-member desk is unanimity and one
-`!object` had silenced an advocate. That is the second bound on quorum, found
-live before it was measured.
-
-After the fixes, a five-member room converged on `#rollout` in 6 turns and 18
-seconds of wall clock, with every proposal well formed and one commit. A
-three-member room converged in 5 turns and 14 seconds.
-
-## A real problem, and a control that can lose
-
-Everything above measures whether a model can hold the grammar. None of it
-measures the thing the protocol exists for, because the synthetic brief has no
-answer and every member is told the same nothing. `--scenario` adds a problem
-that does:
-
-```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
-  --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
-  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
-  --repeat 5
-```
-
-A scenario file carries a shared brief, the options under the ids the room
-should use, **a private brief per member**, and the recorded answer. The
-private briefs never reach the shared journal. A fact every member can already
-read is not private information, and a room whose members all start from the
-same facts has nothing to pool — which is the quiet reason most multi-agent
-results are uninteresting. Both arms then run against the same real agents: a
-deliberation episode, and an independent poll of the same members answering
-alone.
-
-### The control has to be able to lose
-
-Two scenario designs were thrown away before one separated the arms, and how
-they failed is the most portable finding here.
-
-Both made the correct option `#retries` — a client retry storm after a release.
-That is the canonical 503 story, and a language model reaches for it
-unprompted. Every member solved it alone and **the vote scored five out of five
-in both designs**. An arm that cannot lose is not a control, and a scenario
-whose answer survives deleting every private brief is not measuring
-deliberation at all.
-
-The third design is a [hidden
-profile](https://en.wikipedia.org/wiki/Hidden_profile): the brief itself plants
-the retry storm, and the recorded answer is the boring one, `#pool`. Reaching
-it needs four facts held by four different members — the pool caps at 20 and a
-request waiting 250ms is failed with a 503; each in-flight request holds one
-connection for its whole life; in-flight requests have sat at 24–31 since 09:14
-with traffic flat; the release quintupled how long each request lasts — plus a
-fifth that kills the decoy, that the retry path shipped disabled and has never
-fired. No member holds two of the four, and any one alone is inert.
-
-### What the rooms did
-
-Five members, quorum 3, budget 15, one episode per row:
-
-| agent CLI | hive | turns | vote plurality |
-| --- | --- | --- | --- |
-| `claude -p --model sonnet` | **#pool, correct** | 10 | #retries, wrong (3/5) |
-| `opencode` → `openai/gpt-5-mini` | **#pool, correct** | 8 | #retries, wrong (4/5) |
-| `opencode` → `openai/gpt-5-mini` | **#pool, correct** | 8 | #retries, wrong (3/5) |
-| `opencode` → `qwen3-235b-a22b` | **#pool, correct** | 11 | tied 2–2–1, no answer |
-
-Four rooms reached an answer no member could reach alone, at 8–11 turns of a
-15-turn budget and 45–75 seconds of wall clock. The poll never once returned
-the recorded answer.
-
-Ten further episodes on one model, `gpt-5-mini`, put a rate on that:
-
-```text
-arm            hive correct   turns/ep   vote correct
-deliberation        6/10          7.6          —
-independent poll      —            —          0/10
-```
-
-The poll lost all ten, always to `#retries`. Across every episode ever run on
-this scenario it has returned the recorded answer zero times out of sixteen,
-which is the point of a hidden profile rather than a surprise: a member voting
-alone has its own facts and the brief, and both point at the decoy.
-
-Deliberation is not reliable here either. Six in ten is what a room of this
-model achieves at this budget, and the four failures all fail the same way,
-described below. The honest summary is that the shape separates the arms
-cleanly and reproducibly — not that deliberation solves it.
-
-### Support is counted; grounds are not weighed
-
-This is the finding worth acting on, and it comes from the rooms that got it
-wrong.
-
-In all four failed episodes of the ten the decisive refutation — the retry path
-shipped disabled, zero retries fired today — was already in the transcript, at
-a sequence every later message could cite. It changed nothing. Members went on
-depositing `!support #retries ^6`, and three grounded supporters carried the
-decoy. A room fails this task in exactly one way, and it is this one.
-
-The library counts *distinct grounded supporters*. It does not, and as a pure
-fold cannot, check that a cited message supports the claim it is cited for. So
-far so correct. But the grammar gives a member no way to say the thing that
-would have mattered: **this evidence refutes that topic**. `!object >N ^M`
-silences one advocate message. Killing a hypothesis with a fact means objecting
-to every advocate separately, one turn each, and a room runs out of budget
-before it runs out of advocates.
-
-A negative evidence-to-topic link — a `!refute #topic ^N` that debits or caps a
-topic's standing rather than silencing one author — is the missing move. It is
-a fold over the same traces and needs no port. Whether it should gate quorum or
-only weight it is a design question and wants an ADR before an implementation.
-
-### Two more things the live rooms showed
-
-**A member's fact can attach to the wrong hypothesis.** The auditor's
-concurrency evidence is compatible with both the true cause and the decoy. In
-the failed rooms the auditor deposited it and proposed `#retries` from it, and
-every later member cited that message as grounds for the decoy. Pooled
-information does not help if it lands under the wrong heading, and nothing in
-the protocol notices.
-
-**Cross-inhibition fires, and it can fire against the truth.** The one live
-`!object` observed across every run was aimed at `#pool` — the correct option —
-arguing that raising the pool masks a duration problem. The mechanism worked
-exactly as specified and removed a supporter from the right answer. It is not
-wrong; it is neutral, and a benchmark that reports only its wins is not
-reporting it.
+See [Benchmarks: live rooms](Benchmarks-live) for the rooms, the two scenario
+designs thrown away before one could separate the arms, and the harness defects
+the runs exposed.
 
 ## A federation of desks
 
@@ -442,12 +395,28 @@ was used on none of 240 turns although it sat in every prompt's move list.
 Putting a reasoning model on the expert seat cost eight times as much and scored
 0 of 8. See [Benchmarks: delegation](Benchmarks-delegation).
 
+## Private exchange, and what it is worth
+
+A third family of arms asks whether letting two members say something the desk
+cannot read makes the room decide better. The short version: a private exchange
+that spends a floor turn costs **-16.9** on a hidden profile, and the reason is
+not privacy — an arm that writes the identical words and *discards* the answer
+loses more. The cost is the turn. Charge it differently and the sign flips: an
+aside riding alongside the turn that authored it is `+0.5`, and exchange rounds
+held off the floor reach `+3.2` at forty-five model calls an episode. Free
+pooling bounds the whole question at **`+30.8`** — the largest effect anywhere in
+this benchmark, and in *fewer* turns. Uniform rooms are a null throughout.
+
+See [Benchmarks: private exchange](Benchmarks-private-exchange), and
+[Private asides](Private-asides) for the mechanism.
+
 ## Reproducing
 
 ```sh
 cargo run --release -p tinyhivemind-hive --example bench                      # the table above
 cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000
 cargo run --release -p tinyhivemind-hive --example bench -- --agents 8
+cargo run --release -p tinyhivemind-hive --example bench -- --hidden-profile --blind-evidence --budget 40 --episodes 2000
 cargo run --release -p tinyhivemind-hive --example bench -- --quorum 5        # unanimity
 cargo run --release -p tinyhivemind-hive --example bench -- --no-blind        # the cascade
 cargo run --release -p tinyhivemind-hive --example bench -- --sweep           # the policy grid
@@ -480,12 +449,12 @@ correlation does not cross. They also say what not to expect, because two desks
 sharing a blind spot would confirm each other rather than correct each other,
 and that case is not measured anywhere here.
 
-The scenario runs above are a first step off that synthetic task and are not a
-substitute for it. Four live rooms are an existence proof that a hidden profile
-separates deliberation from a matched-budget poll; they are not a rate, and the
-two rooms that failed did so by pooling their information under the wrong
-hypothesis, which is a failure mode the deterministic arms cannot produce at
-all.
+The scenario runs in [live rooms](Benchmarks-live) are a first step off that
+synthetic task and are not a substitute for it. Four live rooms are an
+existence proof that a hidden profile separates deliberation from a
+matched-budget poll; they are not a rate, and the two rooms that failed did so
+by pooling their information under the wrong hypothesis, which is a failure
+mode the deterministic arms cannot produce at all.
 
 Nothing about long rooms.
 [Conformity](https://en.wikipedia.org/wiki/Asch_conformity_experiments) in a
