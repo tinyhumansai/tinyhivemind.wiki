@@ -39,97 +39,36 @@ up. The kind itself is matched verbatim, so `!Propose` is prose.
 !commit #stage
 ```
 
-## The eight kinds
+## The eight parsed kinds
 
 | kind | what it does |
 | --- | --- |
 | `propose` | puts a new option on the floor |
 | `support` | adds the author to a topic's supporter set |
 | `object` | silences the advocate of the targeted message |
-| `refute` | caps a topic once enough members argue a cited fact against it |
+| `refute` | records a cited topic objection for audit; does not cap it |
 | `evidence` | supplies grounds without taking a position |
 | `question` | asks for something the room has not established |
 | `commit` | records the decision after quorum |
-| `defer` | declines a topic and hands it to whoever holds it |
+| `defer` | parses an abstention; does not route another member |
 
 Note what `object` does. It names a message, not a topic, and it removes that
 message's author from the supporter set of the topic they were advocating. That
 is [cross-inhibition](https://en.wikipedia.org/wiki/Swarming_%28honey_bee%29),
 and [Episode policy](Episode-policy) has the numbers on why the asymmetry is
 load bearing. It follows that an `!object` without a `>target` names nobody: the
-line parses and deposits a trace, and silences no one. Unlike `refute` and
-`defer` it is not rejected outright, because an objection with nothing to
-inhibit is inert rather than dangerous.
+line parses and deposits a trace, and silences no one. An objection with nothing to inhibit is inert.
 
-## `refute`, and why it is off by default
+## Retired markers
 
-`refute` is the mirror of `object`. Where an objection names a *person* — the
-author of one message — a refutation names a *hypothesis*, and once
-`refutation_cap` distinct members have argued a cited fact against a topic, that
-topic stops carrying however many supporters it has.
-
-```text
-!refute #retries ^4 The retry path shipped disabled and has never fired.
-```
-
-It is the only marker that requires **both** a `#topic` and a `^cite`. Without
-either it deposits nothing, so every refutation is grounded by construction and
-a topic can never be capped on an assertion with nothing behind it.
-
-Nothing is deleted. A capped topic keeps its supporters, keeps its weight, and
-stays in the standings — only `carried` changes, so the transcript records that
-the room considered the option and a reader can audit the refutation back to the
-message it cites.
-
-It exists because
-[the live hidden-profile run](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-01-live-hidden-profile.md)
-found the gap: killing a hypothesis with `!object` costs one turn per advocate
-and grows with every new supporter, so a room runs out of budget before it runs
-out of advocates. The mechanism is the missing `α(v)` term of the honeybee model
-this library takes its cross-inhibition from — see
-[Further reading](Further-reading).
-
-**`refutation_cap` is `None` by default, which means refutations are recorded
-and cap nothing.** [The benchmark scored the mechanism and it lost](Benchmarks):
-seven points of accuracy on the simulated task, and more as each member's
-private read gets noisier, because a refutation is *global* where an objection
-is local. A member firing one on a noisy read removes an option for the whole
-room. The case it was built for — a hidden profile, where one member holds the
-fact that overturns a decoy — is not what that benchmark measures, which is why
-the mechanism is opt-in rather than removed.
-
-## `defer`, the abstention
-
-```text
-!defer #pool The archivist measured the pool; this is not my area.
-```
-
-`defer` is the other marker that fails closed: without a `#topic` it deposits
-nothing, because a deferral that names nothing is not a deferral. It moves no
-support, silences nobody, and creates no standing — folding a transcript with
-the deferrals removed gives exactly the same standings.
-
-What it does instead is address the [directory](Transactive-memory). A live
-deferral zeroes its author's weight on that topic — a member saying "not mine"
-outranks anything the fold inferred about them — and promotes the topic as the
-*contested* one, so the next bid routes toward whoever does hold it. Its
-standing importance is 200, below `question`'s 300: it is the least
-floor-moving thing a member can say.
-
-It is the [tremble dance](https://en.wikipedia.org/wiki/Waggle_dance) rather
-than the waggle dance — a signal that recruits a different caste instead of more
-of the same one — and it is the only way a turn spent on nothing becomes a turn
-that deposits evidence about who should act.
-
-`defer_cap` bounds the chain: at that many live deferrals the promotion stops
-and the room goes back to its standings. Without a cap the chain is bounded only
-by `turn_budget`. A deferral chain is a **step repetition** surface, and step
-repetition is the single most common observed multi-agent failure, so a host
-enabling deferral should set a cap.
-
-Like the directory it feeds, it is off by default: `defer_cap: None` in
-`EpisodePolicy::DEFAULT`, and every added verb in this crate so far has lost on
-the benchmark.
+`!refute` and `!defer` appeared in earlier experiments. The parser still
+recognizes both markers for wire compatibility. Refutations remain in
+`TopicStanding::refuted_by` for audit, but no longer cap a topic. A deferral
+no longer changes episode attention or routes another member. Their syntax and measured behavior remain
+in the [historical specification](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/specs/refutation-and-grounds.md)
+and [delegation experiment](Benchmarks-delegation).
+[ADR 0027](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0027-retire-unused-adapters-and-optional-mechanisms.md)
+records the retirement.
 
 ## Reading
 

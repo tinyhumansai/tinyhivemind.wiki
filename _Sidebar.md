@@ -20,7 +20,7 @@
 **Hive mechanics**
 - [Hive episodes](Hive-episodes)
 - [Trace grammar](Trace-grammar)
-- [Transactive memory](Transactive-memory)
+- [Transactive memory experiment](Transactive-memory)
 - [Episode policy](Episode-policy)
 - [Benchmarks](Benchmarks)
 - [Benchmarks: live rooms](Benchmarks-live)

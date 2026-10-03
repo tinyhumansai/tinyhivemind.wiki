@@ -107,8 +107,8 @@ here.
 Three things, and the library will not do any of them.
 
 **Authorize both conversations.** A crossing referral writes into a channel its
-author is not a member of. A `ReferralQueue` transaction that authorizes only
-the source desk has authorized nothing.
+author is not a member of. A host enqueue operation that authorizes only the source desk has
+authorized nothing.
 
 **Carry the origin back.** When the host runs a referred turn, it must pass the
 `ReferralOrigin` into the next decision, or the answer has no way home. Nothing
@@ -145,4 +145,4 @@ knowing before you configure one.
 - [Benchmarks](Benchmarks) — the federated arms and what they scored.
 - [Mentions](Mentions) — the grammar a referral is read out of.
 - [Hive episodes](Hive-episodes) — what happens inside one channel.
-- [Host integration](Host-integration) — the ports, including `ReferralQueue`.
+- [Host integration](Host-integration) — the current host obligations.

@@ -112,10 +112,9 @@ Stated plainly, because each of these is a decision and several are on the
   fabricated citation. *(P13.)*
 - **Supersession.** Two contradictory `!evidence` traces both stand forever.
   *(P13.)*
-- **A who-knows-what directory.** The roster answers who is *here*, not who
-  knows *what*. This is Wegner's transactive memory, and its absence is exactly
-  why a room can hold the fact that settles a question and never route the floor
-  to the member holding it. *(P10.)*
+- **Expertise-directed episode routing.** The pure directory fold remains, but
+  the experimental attention bonus did not improve the measured rooms and was
+  retired. See [Transactive memory](Transactive-memory).
 - **Feedthrough.** An agent's tool calls and file edits are invisible unless it
   narrates them, so the only awareness channel is the expensive one.
 - **A second journal.** Not missing — refused. The host owns storage, and a

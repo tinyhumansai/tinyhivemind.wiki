@@ -1,53 +1,48 @@
 # Integration crates
 
-The routing, driver, tool, and adapter crates serve different parts of a host
-integration. Start with the smallest boundary your application needs. The
+The host can use routing, completion, and tool handling separately. The
 [crate dependency map](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/crate-dependencies.md)
-shows their direct Cargo dependencies.
+shows the direct Cargo edges.
 
 ## Route a message
 
-`tinyhivemind-embed` names conversation surfaces with `ConversationKind` and
-`ConversationRef`. Its `Router` port accepts a host-provided evaluation;
-`route_message` and `route_broadcast` combine that evaluation with eligibility,
-escalation, and fallback rules. The model cannot add members or exceed the
-configured width. The crate also has `AgentRegistry<A>` for resolving an
-accepted route to handles the host already holds.
+`tinyhivemind-embed` defines host-neutral `ConversationKind` and
+`ConversationRef` values. Its `Router` port supplies an evaluation;
+`route_message` and `route_broadcast` apply eligibility, escalation, and
+fallback rules. The model cannot add a member or exceed the configured width.
+A host keeps its own agent handles. When it runs a completion episode,
+`BoundHive` in the driver binds those handles to the desk.
 
-`tinyhivemind-typesafe` supplies `JevRouter` as one implementation of that
-port. It builds Choice and Noul questions, converts responses to fixed-point
-evaluations, and waits through `SystemOneTransport`. The host supplies the
-transport, credentials, and retry policy. Choice picks routing candidates.
-Noul answers are audit signals.
-
-These crates can be used without a completion episode. See the
-[routing module](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-embed/src/routing)
-and the [TypeSafe crate README](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-typesafe/README.md).
+`tinyhivemind-typesafe` provides `JevRouter` for that routing port. It builds
+Choice and Noul questions, turns System One answers into fixed-point
+probabilities, and waits through `SystemOneTransport`. The host supplies the
+transport, credentials, and retries. These routing crates can be used without
+a completion episode.
 
 ## Run a completion episode
 
-`tinyhivemind-driver` validates a desk, its candidates, and its bound handles
-through `HiveGraph` and `BoundHive`. `CompletionDriver` turns committed
-utterances into caller-owned `DriverState`. `Conductor` adds conversations,
-notices, and turn limits, then gives the host rows to append and seats to run.
-The host reports committed sequences back to it. A host that uses this path
-binds its handles with `BoundHive`; it does not need a second agent registry.
+`tinyhivemind-driver` validates a desk and its bound handles through
+`HiveGraph` and `BoundHive`. `CompletionDriver` turns committed events into
+caller-owned `DriverState`. `Conductor` adds conversations, notices, and turn
+limits. It proposes rows and turns; the host appends rows and reports their
+sequences back.
 
-`tinyhivemind-tools` renders the episode's tool definitions and records
-accepted calls and refusals in `EpisodeTools`. The host drains those records
-and passes committed events to the driver. A harness with native tools can
-call this crate in process. `tinyhivemind-mcp` serves the same record over a
-loopback MCP endpoint for a seat that needs a wire. The MCP server is optional
-for native tool integrations.
+`tinyhivemind-tools` defines episode tools and validates their calls through
+`EpisodeTools`. The host gives these definitions to its native tool interface,
+then drains the accepted call records into the driver. The retired
+`tinyhivemind-mcp` crate used to serve the same record over a loopback socket.
+See [ADR 0027](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0027-retire-unused-adapters-and-optional-mechanisms.md).
+This removal concerns TinyHiveMind's adapter. A consuming application may
+still run its own MCP server for unrelated tools.
 
 `tinyhivemind-openhuman` connects the driver and tools to OpenHuman seats.
-`HostedRunner` uses agents the host builds through `EpisodeHost`; this is the
-path for a host that already manages its agents. `EmbedRunner` seats
-`openhuman-embed` agents with native tools, with an optional MCP variant.
-`RawRunner` builds lower-level OpenHuman sessions. All implement `SeatRunner`.
-`run_episode` and `resume_episode` step the driver over a host-owned `Journal`.
+`HostedRunner` uses agents the host builds through `EpisodeHost`; `EmbedRunner`
+uses `openhuman-embed` agents with native tools. Both implement `SeatRunner`.
+`run_episode` and `resume_episode` step over a host-owned `Journal`. The host
+owns the executor, transcript, durable appends, and saved conductor state.
+The OpenHuman example also uses OpenHuman's `AgentRegistryEntry`, which is
+separate from the retired `tinyhivemind-embed::AgentRegistry`.
 
-The host owns its runtime, transcript, durable appends, and saved conductor
-state. The [OpenHuman crate README](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-openhuman/README.md)
+See the [OpenHuman crate README](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-openhuman/README.md)
 and [standalone example](https://github.com/tinyhumansai/tinyhivemind/tree/main/examples/openhuman)
-show the runner choices.
+for the runner setup.

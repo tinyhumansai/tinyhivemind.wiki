@@ -131,21 +131,11 @@ scores nothing once a topic has `repetition_cap` distinct supporters, because
 the rumour has met enough peers who already know it. Step repetition is among
 the
 [most commonly observed multi-agent failures](https://arxiv.org/abs/2503.13657),
-and that is a protocol bug rather than a model one. Delegation is the third,
-and the only one that reads a term the transcript had to earn: when a host
-supplies a [directory](Transactive-memory), the member it names on the
-contested topic gets one bonus if they have taken no position on it, to bring
-its fact out. It is off unless a directory is supplied, and it stops the moment
-its holder argues the topic.
-
-Bids therefore carry bonuses for a member that was cited or objected to, for a
-member that has backed neither side of a deadlock, for the directory's holder
-of the contested topic, and for the least-heard member when the room is
-lopsided, plus a penalty for a member over the dominance cap. The precedence
-runs `Addressed > Dissent > Knows > Quiet > Salience`: being addressed is a
-fact about *this* message where the directory is only an estimate, and dissent
-outranks the estimate because an unbroken deadlock ends the episode and a
-routing preference must never suppress the one member who could break it.
+and that is a protocol bug rather than a model one. The attention fold also gives a reason to a member who was addressed, a
+member able to break a deadlock, or a quieter eligible member when the room is
+lopsided. The current bid precedence is `Addressed > Dissent > Quiet >
+Salience`. The experimental `Knows` bid and its directory were retired; see
+[Transactive memory experiment](Transactive-memory).
 
 ## Phases
 

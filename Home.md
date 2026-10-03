@@ -14,7 +14,7 @@ boundaries or [Quick start](Quick-start) for a runnable example.
 | If you need to... | Start with... |
 | --- | --- |
 | Resolve desks, rosters, mentions, and pure responder decisions | `tinyhivemind-core` and [Desks and rosters](Desks-and-rosters) |
-| Read a host log, brief a seat, search history, or dispatch a child turn | `tinyhivemind` and [Host integration](Host-integration) |
+| Read a host log, brief a seat, or maintain a bounded digest | `tinyhivemind` and [Host integration](Host-integration) |
 | Divide work, track explicit completion, or deliberate by quorum | `tinyhivemind-hive` and [Hive episodes](Hive-episodes) |
 | Route messages across host-neutral conversation surfaces | `tinyhivemind-embed` and [Integration crates](Integration-crates) |
 | Use TypeSafe System One for routing | `tinyhivemind-typesafe` and [Integration crates](Integration-crates) |
@@ -26,7 +26,7 @@ boundaries or [Quick start](Quick-start) for a runnable example.
 A host appends a message with a global sequence. TinyHiveMind resolves its
 conversation and audience, chooses an eligible seat, and projects the part of
 the shared transcript that seat may see. The host runs the seat and appends its
-reply. Optional dispatch and referral rules can authorize a child turn.
+reply. Pure dispatch and referral rules can authorize a child turn when the host enables them.
 
 A deliberation episode uses the same transcript. `step` can authorize a
 bounded round of seats. Blind seats may run concurrently because their views

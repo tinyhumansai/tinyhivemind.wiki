@@ -8,13 +8,12 @@ need.
 | Crate | Responsibility | Waiting boundary |
 | --- | --- | --- |
 | `tinyhivemind-core` | Desk membership, roster, mentions, approval and responder decisions | None |
-| `tinyhivemind` | Session projection, sharing, recall, digest, and host dispatch | Host ports |
+| `tinyhivemind` | Session projection, sharing, pinboard, thread index, and digest | Host ports |
 | `tinyhivemind-hive` | Task division, explicit completion, traces, quorum, and bounded deliberation rounds | None |
 | `tinyhivemind-embed` | Conversation surfaces and semantic routing | Host-supplied `Router` |
 | `tinyhivemind-typesafe` | System One wire types and `JevRouter` | Host-supplied `SystemOneTransport` |
 | `tinyhivemind-driver` | Validated desk bindings, completion scheduling, and the conducted episode | None; host commits its proposed rows |
 | `tinyhivemind-tools` | Episode tool definitions, call validation, and call records | None |
-| `tinyhivemind-mcp` | The tool record served over MCP on loopback | TCP socket |
 | `tinyhivemind-openhuman` | OpenHuman seat runners and the loop over a host-owned journal | OpenHuman and host `Journal` |
 
 `tinyhivemind` depends on and re-exports `tinyhivemind-core`.
@@ -30,19 +29,19 @@ first; `project_session` validates those pages, filters conversation and
 audience, and returns chronological, attributed messages for one viewer.
 `SharingState` lets the host deliver later changes from a caller-owned
 watermark. A digest is a bounded account of older, desk-visible rows; the
-original rows remain searchable. [Transcript projection](Transcript-projection)
+original rows remain in the host log. [Transcript projection](Transcript-projection)
 and [Recall](Recall) cover those reads.
 
 The core crate resolves desk membership and mentions from supplied snapshots.
-The runtime crate waits only where a log read, model choice, approval, or
-queue operation is needed. [Host integration](Host-integration) lists each
+The runtime crate waits for log reads and digest generation. The host binds
+model choices, approval prompts, and queue operations to pure decisions. [Host integration](Host-integration) lists each
 port and its contract.
 
 ## One message can authorize a bounded round
 
 For ordinary responder selection, the ladder chooses one agent for a message.
-Mention dispatch and referral each authorize at most one child turn from a
-committed reply. A hive episode has a different unit: `HiveStep::Speak` holds
+Pure mention dispatch and referral decisions can each authorize at most one
+child turn from a committed reply. A hive episode has a different unit: `HiveStep::Speak` holds
 a nonempty vector of turns and one `next_state`. The vector is bounded by
 `round_width` for a blind round or `revealed_width` for a revealed round.
 The host may schedule the turns concurrently and commits `next_state` only
