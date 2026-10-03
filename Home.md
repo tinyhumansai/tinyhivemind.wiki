@@ -34,6 +34,21 @@ episode state after every authorized turn in the round has been appended.
 [Hive episodes](Hive-episodes) describes the protocol; [Episode policy](Episode-policy)
 covers its bounds.
 
+For a group decision, agents can deposit typed markers such as `!propose`,
+`!support`, and `!object` in the shared transcript. The hive crate reads those
+markers, gives recent and grounded contributions a score, and checks whether
+one proposal has enough distinct supporters. It can finish as converged,
+deadlocked, exhausted, or idle. The [trace grammar](Trace-grammar) and
+[episode policy](Episode-policy) explain exactly how those outcomes arise.
+
+The benchmark compares this protocol with a single responder and an
+independent vote given a matched budget. In one five-agent, four-option
+simulation, the tuned hive chose correctly in 82.1% of 5,000 seeded rooms,
+versus 78.5% for the vote and 57.6% for the single responder. Those are
+simulation results, not a claim that adding agents improves every real task.
+The [benchmark report](Benchmarks) shows the controls and the limits of the
+measurement.
+
 No library crate opens a database or owns the host's journal. The pure crates
 also have no runtime or transport dependency. [Architecture](Architecture)
 explains those boundaries in detail.
