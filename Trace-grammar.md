@@ -1,12 +1,12 @@
 # Trace grammar
 
-Coordination in `tinyhivemind-hive` is
+Coordination in `tinyhivemind_core::hive` is
 [stigmergic](https://en.wikipedia.org/wiki/Stigmergy) in
 [Grassé](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9)'s sense: work
 leaves a trace in a shared medium, and the trace is the stimulus for the next
 piece of work. The transcript is the medium. No agent addresses another, and
 nothing in
-[`src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace)
+[`src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/trace)
 dispatches anything.
 
 This page is the narrative. The complete grammar — the lexical rules, every

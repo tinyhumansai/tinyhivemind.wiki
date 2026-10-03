@@ -1,7 +1,7 @@
 # Further reading
 
 Where the mechanisms in this library come from. Nothing here is required to use
-it, but every design decision in `tinyhivemind-hive` traces to something on
+it, but every design decision in `tinyhivemind_core::hive` traces to something on
 this page, and the [Glossary](Glossary) links each term to the page that uses
 it.
 
@@ -340,7 +340,7 @@ Vocabulary this wiki uses without explaining it.
 
 - [Fold](https://en.wikipedia.org/wiki/Fold_%28higher-order_function%29) and
 [pure function](https://en.wikipedia.org/wiki/Pure_function). Every decision in
-`tinyhivemind-core` and `tinyhivemind-hive` is one of these.
+`tinyhivemind-core` and `tinyhivemind_core::hive` is one of these.
 - [Idempotence](https://en.wikipedia.org/wiki/Idempotence). Why an agent that
 catches up late folds to the same standing as one that watched live.
 - [Fixed-point arithmetic](https://en.wikipedia.org/wiki/Fixed-point_arithmetic).
@@ -356,12 +356,12 @@ What the `MentionTurnQueue` port is keyed by.
 
 | where | what |
 | --- | --- |
-| [`crates/tinyhivemind-hive/src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace) | the stigmergic grammar |
-| [`crates/tinyhivemind-hive/src/salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/salience) | recency decay, importance, relevance |
-| [`crates/tinyhivemind-hive/src/quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum) | standings, cross-inhibition, consensus |
-| [`crates/tinyhivemind-hive/src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/attention) | the bids and the argmax |
-| [`crates/tinyhivemind-hive/src/episode/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/episode) | the state machine and the visibility filter |
-| [`crates/tinyhivemind-hive/examples/bench/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/examples/bench) | the benchmark harness |
+| [`crates/tinyhivemind-core/src/hive/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/trace) | the stigmergic grammar |
+| [`crates/tinyhivemind-core/src/hive/salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/salience) | recency decay, importance, relevance |
+| [`crates/tinyhivemind-core/src/hive/quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/quorum) | standings, cross-inhibition, consensus |
+| [`crates/tinyhivemind-core/src/hive/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/attention) | the bids and the argmax |
+| [`crates/tinyhivemind-core/src/hive/episode/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/episode) | the state machine and the visibility filter |
+| [`crates/tinyhivemind-core/examples/bench/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/examples/bench) | the benchmark harness |
 | [`docs/adr/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/docs/adr) | architecture decision records |
 | [`docs/specs/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/docs/specs) | behavior specifications |
 | [`ROADMAP.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/ROADMAP.md) | the phase plan and the two defects it fixes |

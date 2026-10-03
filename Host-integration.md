@@ -40,8 +40,8 @@ The pure `approve` decision returns Allow, Deny, or Ask. The host handles any
 human prompt, grant storage, and retry policy after Ask. There is no runtime
 `request_approval` wrapper.
 
-For semantic routing, `tinyhivemind-embed` consumes a host `Router`;
-`tinyhivemind-typesafe` can implement it through `JevRouter` and a host
+For semantic routing, `tinyhivemind_core::embed` consumes a host `Router`;
+`tinyhivemind_core::typesafe` can implement it through `JevRouter` and a host
 `SystemOneTransport`. The host supplies credentials and model transport.
 
 ## Deliberation and completion
@@ -53,7 +53,7 @@ its peers' current contributions. [Episode policy](Episode-policy) covers the
 bounds.
 
 For completion episodes, bind host handles through
-`tinyhivemind-driver::BoundHive`. The driver and `Conductor` propose rows and
+`tinyhivemind_core::driver::BoundHive`. The driver and `Conductor` propose rows and
 seats; the host appends each row and reports its sequence. Save conductor state
 with application state if an episode must resume after a restart.
 `tinyhivemind-tools::EpisodeTools` supplies native episode tool definitions,

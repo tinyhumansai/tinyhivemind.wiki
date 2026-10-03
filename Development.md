@@ -39,8 +39,8 @@ cargo test -p tinyhivemind-core                   # one crate's suite
 cargo test --doc                                  # doctests alone
 cargo doc --no-deps --all-features                # what CI builds with -D warnings
 cargo run -p tinyhivemind-core --example basic
-cargo run -p tinyhivemind-hive --example hive
-cargo run --release -p tinyhivemind-hive --example bench -- --trace
+cargo run -p tinyhivemind-core --example hive
+cargo run --release -p tinyhivemind-core --example bench -- --trace
 ```
 
 ## Structure

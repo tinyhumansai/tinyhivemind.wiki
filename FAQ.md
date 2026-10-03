@@ -59,7 +59,7 @@ owns: reactions, board cards, run rows. A second append-only log could not be
 made consistent with the first, so there is not one. The host lends its log
 through `SessionLog` and keeps ownership of it.
 
-**Why no floating point in the hive crate?**
+**Why no floating point in the `hive` module?**
 
 So every payload derives `Eq` and every fold reproduces exactly. Scores are
 [fixed point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) in

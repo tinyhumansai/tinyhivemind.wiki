@@ -11,18 +11,16 @@ git submodule add https://github.com/tinyhumansai/tinyhivemind.git vendor/tinyhi
 
 ```toml
 [dependencies]
-tinyhivemind = { path = "vendor/tinyhivemind/crates/tinyhivemind" }
+tinyhivemind-core = { path = "vendor/tinyhivemind/crates/tinyhivemind-core" }
 ```
 
-The runtime crate re-exports `tinyhivemind-core`, so one dependency gets you
-both. A host that only needs desk, roster, and mention decisions can depend on
-`tinyhivemind-core` directly and skip the ports entirely. A host that wants
-deliberation takes `tinyhivemind-hive`, which re-exports the other two.
+One dependency exposes the algebra, session ports, routing, and deliberation
+modules. The host only implements the ports it uses.
 
 ## Resolving a mention
 
 ```rust
-use tinyhivemind::{
+use tinyhivemind_core::{
     desk::{Desk, DeskSet, ResponderMode},
     mention::{direct_responder, resolve, MentionAuthor, MentionTarget},
     roster::{Roster, RosterMember},
@@ -50,12 +48,12 @@ does not repeat it.
 
 ## Reading a deliberation
 
-The hive crate reads typed markers from attributed transcript rows. This
+Core's `hive` module reads typed markers from attributed transcript rows. This
 example has two proposals and two grounded supporters for `stage`.
 
 ```rust
-use tinyhivemind::{SessionAuthor, SessionMessage, Sequence, aside::Audience};
-use tinyhivemind_hive::{
+use tinyhivemind_core::{aside::Audience, runtime::{SessionAuthor, SessionMessage, Sequence}};
+use tinyhivemind_core::hive::{
     quorum::{consensus, standings, ConsensusState, QuorumPolicy},
     trace::read,
 };
@@ -86,23 +84,22 @@ assert_eq!(
 
 This is a read of the medium, not an episode scheduler. For the latter,
 `step` returns either a bounded round of turns or a named terminal outcome.
-The [hive example](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/hive.rs)
+The [hive example](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-core/examples/hive.rs)
 shows the host loop.
 
 ## Running the examples
 
 ```sh
 cargo run -p tinyhivemind-core --example basic
-cargo run -p tinyhivemind-hive --example hive
-cargo run --release -p tinyhivemind-hive --example bench
-cargo run --release -p tinyhivemind-hive --example bench -- --trace
+cargo run -p tinyhivemind-core --example hive
+cargo run --release -p tinyhivemind-core --example bench
+cargo run --release -p tinyhivemind-core --example bench -- --trace
 ```
 
 The last one prints a single episode turn by turn, which is the fastest way to
 see what the protocol actually does. The examples are
 [`tinyhivemind-core/examples/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/examples)
-and
-[`tinyhivemind-hive/examples/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/examples).
+.
 
 ## Next
 

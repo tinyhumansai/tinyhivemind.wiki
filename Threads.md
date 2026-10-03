@@ -43,7 +43,7 @@ it is the one that matters.
 The index answers the question directly: the roots in this desk, what each one
 opened with, how much reply traffic it drew, and when it was last touched. It
 lives in
-[`src/threads/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/threads).
+[`src/threads/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/runtime/threads).
 
 ```rust
 pub struct ThreadLine {

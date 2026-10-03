@@ -17,7 +17,7 @@ process per authorized turn. These runs used [opencode](https://opencode.ai)
 1.18.25 against OpenRouter:
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --agent-cmd "opencode run --pure -m openrouter/~openai/gpt-mini-latest" --agents 5
 ```
 
@@ -52,9 +52,9 @@ answer and every member is told the same nothing. `--scenario` adds a problem
 that does:
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
-  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
+  --scenario crates/tinyhivemind-core/examples/bench/scenarios/checkout-503.txt \
   --repeat 5
 ```
 
@@ -186,11 +186,11 @@ returns nothing on a tie.
 ## Reproducing
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" --agents 5
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
-  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
+  --scenario crates/tinyhivemind-core/examples/bench/scenarios/checkout-503.txt \
   --repeat 5
 ```
 

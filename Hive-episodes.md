@@ -2,7 +2,7 @@
 
 A shared desk cannot converge on its own. A message picks one responder off the
 [ladder](Responder-ladder), that agent replies, and the interaction ends.
-`tinyhivemind-hive` is what happens when you want the room to actually decide
+`tinyhivemind_core::hive` is what happens when you want the room to actually decide
 something. Every mechanism below is borrowed from something that already works
 without a leader: see [Further reading](Further-reading) for the sources and
 the [Glossary](Glossary) for the vocabulary.
@@ -23,7 +23,7 @@ Every score inside is
 [fixed-point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) integer, so
 every payload derives `Eq` and every fold reproduces exactly. The
 implementation is
-[`crates/tinyhivemind-hive/src/episode/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/episode).
+[`crates/tinyhivemind-core/src/hive/episode/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/episode).
 
 ## Outcomes
 
@@ -60,7 +60,7 @@ them. Nothing addresses another agent.
 This is [stigmergy](https://en.wikipedia.org/wiki/Stigmergy) in
 [Grassé](https://en.wikipedia.org/wiki/Pierre-Paul_Grass%C3%A9)'s sense, and
 the transcript is the medium. See [Trace grammar](Trace-grammar) and
-[`src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/trace).
+[`src/trace/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/trace).
 
 ### Salience
 
@@ -78,7 +78,7 @@ floor forever, which is the failure mode
 [ant trails](https://en.wikipedia.org/wiki/Ant_colony_optimization_algorithms)
 avoid only because [pheromone](https://en.wikipedia.org/wiki/Pheromone)
 evaporates. See
-[`src/salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/salience).
+[`src/salience/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/salience).
 
 ### Quorum
 
@@ -102,7 +102,7 @@ whole reason the mechanism is shaped this way. It comes from the stop signals
 to settle a nest site, not from voting theory, and it has the same shape as
 [lateral inhibition](https://en.wikipedia.org/wiki/Lateral_inhibition) in
 neural systems. See
-[`src/quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum).
+[`src/quorum/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/quorum).
 
 ### The attention market
 
@@ -115,7 +115,7 @@ does not bid at all, which is how `Idle` happens. The arrangement is
 [Pandemonium](https://en.wikipedia.org/wiki/Pandemonium_architecture)'s
 decision demon and the entomologists' response-threshold model of division of
 labour, which are the same mechanism reached from two directions. See
-[`src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/attention).
+[`src/attention/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/attention).
 
 `floor_holder` returns the highest bid for a single turn; `floor_round`
 returns up to the policy width for an episode round. Every returned seat had to

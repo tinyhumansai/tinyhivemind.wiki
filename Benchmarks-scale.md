@@ -142,13 +142,13 @@ implemented**.
 ## Reproducing
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --scale-sweep --hidden-profile --episodes 1000 --sizes 3,5,8,16,32,64
 
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --scale-sweep --episodes 1000 --sizes 8,16,32,64        # uniform noise
 
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --swarm --desks 12 --per-desk 4 --episodes 200
 ```
 

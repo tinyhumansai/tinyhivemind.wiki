@@ -21,7 +21,7 @@ state after all authorized turns are appended.
 
 The default quorum needs two distinct supporters within a window of 30 and
 requires grounding. A proposal does not carry merely because it is repeated.
-The [quorum module](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/src/quorum)
+The [quorum module](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/hive/quorum)
 contains the exact fold.
 
 Use `EpisodePolicy::for_room(members)` for a larger desk. It sets a budget of

@@ -287,17 +287,17 @@ points on an ordinary room. It is a participant policy, not a library setting.
 ## Reproducing
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000 --blind-evidence
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000 --specialists 2
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000 \
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000 --blind-evidence
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000 --specialists 2
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000 \
   --specialists 2 --blind-evidence --cost-tiers
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000 --hidden-profile
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000 \
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000 --hidden-profile
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000 \
   --hidden-profile --blind-evidence
 ```
 
 The full write-up, every table and what the simulation does not show are in
 [`docs/experiments/2026-09-05-expert-delegation.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-09-05-expert-delegation.md),
 and the harness's own notes are in
-[`DELEGATION.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/bench/DELEGATION.md).
+[`DELEGATION.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-core/examples/bench/DELEGATION.md).

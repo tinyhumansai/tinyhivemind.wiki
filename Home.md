@@ -14,11 +14,11 @@ boundaries or [Quick start](Quick-start) for a runnable example.
 | If you need to... | Start with... |
 | --- | --- |
 | Resolve desks, rosters, mentions, and pure responder decisions | `tinyhivemind-core` and [Desks and rosters](Desks-and-rosters) |
-| Read a host log, brief a seat, or maintain a bounded digest | `tinyhivemind` and [Host integration](Host-integration) |
-| Divide work, track explicit completion, or deliberate by quorum | `tinyhivemind-hive` and [Hive episodes](Hive-episodes) |
-| Route messages across host-neutral conversation surfaces | `tinyhivemind-embed` and [Integration crates](Integration-crates) |
-| Use TypeSafe System One for routing | `tinyhivemind-typesafe` and [Integration crates](Integration-crates) |
-| Bind agents to a desk and run completion episodes | `tinyhivemind-driver`, `tinyhivemind-tools`, and [Integration crates](Integration-crates) |
+| Read a host log, brief a seat, or maintain a bounded digest | `tinyhivemind_core::runtime` and [Host integration](Host-integration) |
+| Divide work, track explicit completion, or deliberate by quorum | `tinyhivemind_core::hive` and [Hive episodes](Hive-episodes) |
+| Route messages across host-neutral conversation surfaces | `tinyhivemind_core::embed` and [Integration crates](Integration-crates) |
+| Use TypeSafe System One for routing | `tinyhivemind_core::typesafe` and [Integration crates](Integration-crates) |
+| Bind agents to a desk and run completion episodes | `tinyhivemind_core::driver`, `tinyhivemind-tools`, and [Integration crates](Integration-crates) |
 | Run those episodes on OpenHuman agents | `tinyhivemind-openhuman` and [Integration crates](Integration-crates) |
 
 ## How a turn works
@@ -36,7 +36,7 @@ episode state after every authorized turn in the round has been appended.
 covers its bounds.
 
 For a group decision, agents can deposit typed markers such as `!propose`,
-`!support`, and `!object` in the shared transcript. The hive crate reads those
+`!support`, and `!object` in the shared transcript. The `hive` module reads those
 markers, gives recent and grounded contributions a score, and checks whether
 one proposal has enough distinct supporters. It can finish as converged,
 deadlocked, exhausted, or idle. The [trace grammar](Trace-grammar) and

@@ -6,11 +6,11 @@ which settings decide the difference.
 Everything here is produced by:
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench
+cargo run --release -p tinyhivemind-core --example bench
 ```
 
 The harness itself is documented next to the code, in
-[`crates/tinyhivemind-hive/examples/bench/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-hive/examples/bench).
+[`crates/tinyhivemind-core/examples/bench/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/examples/bench).
 [Episode policy](Episode-policy) is the tuning guide these numbers produced,
 and [Further reading](Further-reading) has the literature they sit against.
 
@@ -75,7 +75,7 @@ reproduce it, and `--calibrate` measures all four against a real endpoint.
 Nothing below should be believed at one setting of those constants that does
 not survive moving them; the constants that can actually reorder an arm are
 named in
-[`COST.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-hive/examples/bench/COST.md).
+[`COST.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-core/examples/bench/COST.md).
 
 The library's own cost is reported separately, and is about 2.3 microseconds
 per step — six orders of magnitude below a model turn. It used to share this
@@ -89,7 +89,7 @@ problem, at my size, at my difficulty, at the concurrency I can afford — are
 one question with four parameters. `--grid` walks the cross product:
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench -- \
   --grid --topic all --scale 5,11 --complexity 1,3,5 --concurrency 1,3
 ```
 
@@ -281,7 +281,7 @@ See [Benchmarks: scale](Benchmarks-scale).
 
 ## What the library costs
 
-`ns/step` is one call to `tinyhivemind_hive::step` over a live transcript, with
+`ns/step` is one call to `tinyhivemind_core::hive::step` over a live transcript, with
 the participants' own time excluded. That is about 2.3 microseconds, or roughly
 57,000 whole episodes per second on one core. An episode of nine steps costs
 about 20 microseconds of library time. A model turn is six orders of magnitude
@@ -413,23 +413,23 @@ See [Benchmarks: private exchange](Benchmarks-private-exchange), and
 ## Reproducing
 
 ```sh
-cargo run --release -p tinyhivemind-hive --example bench                      # the table above
-cargo run --release -p tinyhivemind-hive --example bench -- --episodes 5000
-cargo run --release -p tinyhivemind-hive --example bench -- --agents 8
-cargo run --release -p tinyhivemind-hive --example bench -- --hidden-profile --blind-evidence --budget 40 --episodes 2000
-cargo run --release -p tinyhivemind-hive --example bench -- --quorum 5        # unanimity
-cargo run --release -p tinyhivemind-hive --example bench -- --no-blind        # the cascade
-cargo run --release -p tinyhivemind-hive --example bench -- --sweep           # the policy grid
-cargo run --release -p tinyhivemind-hive --example bench -- --trace           # one episode
-cargo run --release -p tinyhivemind-hive --example bench -- --swarm           # a federation
-cargo run --release -p tinyhivemind-hive --example bench -- --swarm --bias 0  # no blind spots
-cargo run --release -p tinyhivemind-hive --example bench -- \
+cargo run --release -p tinyhivemind-core --example bench                      # the table above
+cargo run --release -p tinyhivemind-core --example bench -- --episodes 5000
+cargo run --release -p tinyhivemind-core --example bench -- --agents 8
+cargo run --release -p tinyhivemind-core --example bench -- --hidden-profile --blind-evidence --budget 40 --episodes 2000
+cargo run --release -p tinyhivemind-core --example bench -- --quorum 5        # unanimity
+cargo run --release -p tinyhivemind-core --example bench -- --no-blind        # the cascade
+cargo run --release -p tinyhivemind-core --example bench -- --sweep           # the policy grid
+cargo run --release -p tinyhivemind-core --example bench -- --trace           # one episode
+cargo run --release -p tinyhivemind-core --example bench -- --swarm           # a federation
+cargo run --release -p tinyhivemind-core --example bench -- --swarm --bias 0  # no blind spots
+cargo run --release -p tinyhivemind-core --example bench -- \
   --agent-cmd "opencode run --pure -m openrouter/openai/gpt-5-mini" \
-  --scenario crates/tinyhivemind-hive/examples/bench/scenarios/checkout-503.txt \
+  --scenario crates/tinyhivemind-core/examples/bench/scenarios/checkout-503.txt \
   --repeat 5                                                                  # a real problem
 ```
 
-CI runs `cargo run -p tinyhivemind-hive --example bench -- --episodes 25`, so
+CI runs `cargo run -p tinyhivemind-core --example bench -- --episodes 25`, so
 the harness cannot rot. Live mode is not in CI and needs a configured agent
 CLI.
 
@@ -462,5 +462,5 @@ group of language models rises with interaction time. The budgets here are
 small on purpose, and a longer episode should be expected to buy correlated
 error rather than better judgement.
 
-`tinyhivemind-hive` is a protocol for bounded deliberation with an auditable
+`tinyhivemind_core::hive` is a protocol for bounded deliberation with an auditable
 termination reason. That is the whole claim.

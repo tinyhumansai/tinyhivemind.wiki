@@ -77,7 +77,7 @@ before the room opens. Full write-up in
 ## Reproducing
 
 ```sh
-B="cargo run --release -p tinyhivemind-hive --example bench --"
+B="cargo run --release -p tinyhivemind-core --example bench --"
 $B --episodes 5000                                                    # uniform, budget 15
 $B --budget 40 --episodes 2000                                        # uniform, budget 40
 $B --hidden-profile --blind-evidence --budget 40 --episodes 2000      # the table above

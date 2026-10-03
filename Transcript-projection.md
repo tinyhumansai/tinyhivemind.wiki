@@ -29,7 +29,7 @@ not rewrite history.
 ## The paging walk
 
 The host owns the log and lends it through one port, implemented in
-[`src/session/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/session):
+[`src/session/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/runtime/session):
 
 ```rust
 pub trait SessionLog: Send + Sync {
@@ -70,7 +70,7 @@ different chat. An agent taking two consecutive turns in one thread therefore
 missed a peer's reply that landed between them, which on a shared desk is most
 of the point.
 
-[`sharing`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind/src/sharing)
+[`sharing`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-core/src/runtime/sharing)
 replaces that gate with a
 [watermark](https://en.wikipedia.org/wiki/Watermark_%28data_synchronization%29)
 the caller owns.

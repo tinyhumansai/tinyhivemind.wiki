@@ -2,25 +2,18 @@
 
 The host owns the transcript and assigns a global sequence to every row.
 TinyHiveMind receives snapshots or borrowed views of that data and returns
-decisions. Crates are split by the work they do and by the dependencies they
-need.
+decisions. The three crates are split by dependency boundary.
 
 | Crate | Responsibility | Waiting boundary |
 | --- | --- | --- |
-| `tinyhivemind-core` | Desk membership, roster, mentions, approval and responder decisions | None |
-| `tinyhivemind` | Session projection, sharing, pinboard, thread index, and digest | Host ports |
-| `tinyhivemind-hive` | Task division, explicit completion, traces, quorum, and bounded deliberation rounds | None |
-| `tinyhivemind-embed` | Conversation surfaces and semantic routing | Host-supplied `Router` |
-| `tinyhivemind-typesafe` | System One wire types and `JevRouter` | Host-supplied `SystemOneTransport` |
-| `tinyhivemind-driver` | Validated desk bindings, completion scheduling, and the conducted episode | None; host commits its proposed rows |
-| `tinyhivemind-tools` | Episode tool definitions, call validation, and call records | None |
-| `tinyhivemind-openhuman` | OpenHuman seat runners and the loop over a host-owned journal | OpenHuman and host `Journal` |
+| `tinyhivemind-core` | Grammar, session ports, hive folds, routing, TypeSafe System One, and completion driver | Host-supplied ports |
+| `tinyhivemind-tools` | Native `tinytools::ToolSpec` definitions, call validation, and records | None |
+| `tinyhivemind-openhuman` | OpenHuman seat runners and loop over a host-owned journal | OpenHuman and host `Journal` |
 
-`tinyhivemind` depends on and re-exports `tinyhivemind-core`.
-`tinyhivemind-hive` re-exports the runtime crate. The
+Within core, the `runtime`, `hive`, `embed`, `typesafe`, and `driver` modules
+separate concerns without separate Cargo packages. The
 [crate dependency map](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/crate-dependencies.md)
-gives every direct workspace edge. [Integration crates](Integration-crates)
-explains which pieces a host uses for routing or a completion episode.
+shows both dependency edges.
 
 ## One transcript, several views
 
@@ -32,8 +25,8 @@ watermark. A digest is a bounded account of older, desk-visible rows; the
 original rows remain in the host log. [Transcript projection](Transcript-projection)
 and [Recall](Recall) cover those reads.
 
-The core crate resolves desk membership and mentions from supplied snapshots.
-The runtime crate waits for log reads and digest generation. The host binds
+Core resolves desk membership and mentions from supplied snapshots. Its
+`runtime` module waits for host-supplied log reads and digest generation. The host binds
 model choices, approval prompts, and queue operations to pure decisions. [Host integration](Host-integration) lists each
 port and its contract.
 
@@ -49,7 +42,7 @@ after every turn is durably appended. Width one preserves sequential behavior.
 [ADR 0014](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0014-a-round-authorizes-concurrent-turns.md)
 records this rule.
 
-`tinyhivemind-hive` is pure and uses fixed-point integer scores. Its
+Core's `hive` module is pure and uses fixed-point integer scores. Its
 `completion` module advances on explicit completion or accepted assignments,
 while its deliberation episode uses traces and quorum to settle a topic.
 [Hive episodes](Hive-episodes) explains the latter.
