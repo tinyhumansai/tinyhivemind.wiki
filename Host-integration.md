@@ -79,3 +79,40 @@ storage beside the app.
 Each crate is `publish = false`. A consumer pins this repository as a submodule
 and uses path dependencies. The pinned commit is the version, so the library
 change lands before the consumer updates its pointer.
+
+
+## Manifest-backed OpenHuman deployment
+
+`HiveDeployment::build` validates and lowers one runtime's provider, sessions,
+memory, templates and persistent seats. `build_with` accepts host-owned model,
+Docker/config, storage, approval and tool ports. Manifest parsing never resolves
+credentials; JSON stores environment or secret-store references only.
+
+Examples live under `examples/openhuman/hives/`: `basic_hive`, `deepswe_hive`,
+`pe1006_hive` and `multi_hive`, with `hive.json`, Markdown profiles and context.
+The first three preserve their existing host workflows while replacing manual
+runtime and seat construction. The multi-hive offline proof creates three
+profiles and four seats on one runtime, then shares one continuing seat between
+two hives with different roles and authority. A native file write succeeds in
+A and is refused in B. The denial remains a failed turn; an explicit host
+release and fresh safe assignment complete B without replaying the write.
+
+Membership restrictions intersect seat permissions at captured coordinator
+turn boundaries. Memory bindings and MCP connection sets stay fixed for the
+seat's lifetime. Logical memory roots are encoded into native namespaces;
+`deployment.memory(hive)` opens the configured shared root without rebinding
+any member's memory. Episode and task-division policy remain available through
+`deployment.policy(hive)` for hosts using the pure deliberation driver.
+
+Seat cron jobs use isolated native sessions and cannot send coordinator work.
+Hive workflows enqueue durable scheduled messages through native System jobs;
+cron provenance survives queueing, private delegation and recovery, so mutating
+tools remain refused. Native unsupported settings fail before assembly instead
+of disappearing silently. Scheduler startup is explicit and happens only after
+profiles, seats and hives are registered.
+
+Run `cargo run --manifest-path examples/openhuman/Cargo.toml --bin multi_hive`
+for the deterministic proof. Add `--live` with `OPENROUTER_API_KEY` for optional
+provider verification. See the repository's accepted
+`docs/specs/openhuman-hive-config.md` and `examples/openhuman/README.md` for the
+configuration contract and runtime boundaries.
