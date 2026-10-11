@@ -3,8 +3,8 @@
 A hive package is a hive written down as data: its roles, seats, desks, goals,
 policies, and memory layout. `tinyhivemind-lang` reads a package, checks it,
 and turns it into the core values a host needs to start the hive. Because the
-whole definition is data, an editor can propose a change to it and the host
-can guard, evaluate, and archive that change. [Hive language editing](Hive-language-editing)
+whole definition is data, an editor can edit its files directly and the host
+can check, evaluate, and archive that change. [Hive language editing](Hive-language-editing)
 covers that part. [Hive gallery](Hive-gallery) walks through the seven example
 packages.
 

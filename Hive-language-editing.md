@@ -1,25 +1,31 @@
 # Hive language editing
 
-A [hive package](Hive-language) is data, so an agent can propose changes to its
-own hive: a better prompt, a clarified playbook item, a sharper goal. The
-risk is that the agent edits whatever judges it instead. `tinyhivemind_lang::patch`
-handles this by checking every proposal against the package's immutable
-constitution before the host runs it. `tinyhivemind_lang::lineage` then records
-each evaluated design by its content, so the host can choose the active design
-from the archive instead of trusting the latest edit.
+A [hive package](Hive-language) is data, so an agent can change its own hive:
+a better prompt, a clarified playbook item, a sharper goal. The risk is that
+the agent edits whatever judges it instead.
 
-Neither module evaluates anything or stores anything. The host runs the
-held-out evaluation, decides the verdict, and keeps the archive. These modules
-only check proposals and fold records.
+An orchestrator or editor agent edits the package's **files directly**, as it
+wants. The host then calls `tinyhivemind_lang::check`, which works like a
+compiler: it runs every rule of the language and of the package's immutable
+constitution, and either reports *every* violation, each located by file and
+JSON Pointer, or accepts the edit and splits it into one classified patch per
+edit class. Those patches are the *recorded* form of the edit, and
+`tinyhivemind_lang::lineage` archives each evaluated design by its content, so
+the host chooses the active design from the archive instead of trusting the
+latest edit.
+
+Nothing here evaluates or stores anything. The host runs the held-out
+evaluation, decides the verdict, and keeps the archive. The crate only checks
+edits and folds records.
 
 This page walks through
 [`self-improving`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-lang/examples/hives/self-improving),
 the gallery package built for it: a solver, a critic, and an editor that sum
-invoice amounts. Every patch and result below was run against that package.
-The package's integration test
-([`tests/gallery_packages.rs`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-lang/tests/gallery_packages.rs),
-`self_improving_constitution_bounds_what_an_editor_may_change`) pins the
-first accepted and first refused patch.
+invoice amounts. Every edit and result below was run against that package;
+[`tests/direct_edits.rs`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-lang/tests/direct_edits.rs)
+pins them, and
+[`tests/gallery_packages.rs`](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-lang/tests/gallery_packages.rs)
+pins the first accepted and first refused patch.
 
 ## The constitution that bounds the editor
 
@@ -47,10 +53,88 @@ memory. The held-out namespace is out of reach for every seat, the string
 `HELDOUT-7F3A` must never appear in a candidate, and the evaluation ledger is
 read-only.
 
+## Editing files and checking them
+
+The editor's loop is: copy the package, rewrite whatever files it wants, run
+the check, fix what it reports, repeat until clean.
+
+```sh
+cargo run -p tinyhivemind-lang --example hive_check -- \
+  crates/tinyhivemind-lang/examples/hives/self-improving edited/
+```
+
+Suppose the editor raised its own turn budget in `hive.json`, pointed the
+mission at a role that does not exist, raised `max_turns` in the
+constitution, and pasted the held-out canary into the playbook. One run
+reports all four, each where it lives, and exits 1:
+
+```text
+constitution.json:/max_turns: immutable: the constitution is host-owned and no edit may change it
+context/playbook.md: contamination: contains a contamination canary the constitution holds out
+hive.json:/missions/0/role: reference: unresolved role reference ghost
+hive.json:/policies/episode/turn_budget: forbidden_class: the constitution does not permit policy edits
+4 findings
+```
+
+`--json` prints the same findings as an array of
+`{"file", "pointer", "rule", "message"}` objects; `pointer` is `null` for a
+Markdown file. A broken JSON file is reported with serde's position, such as
+`memory.json: json: invalid json in memory.json: expected value at line 3
+column 1`. Appending one line to `seats/solver.md` instead prints
+`ok: changes prompt` and exits 0. With a single directory the command
+diagnoses that package alone.
+
+In code, a host calls `check(&original_files, &edited_files)` on two
+`BTreeMap<String, String>` document maps, or `check_packages` on two decoded
+packages. Either returns `Result<Review, Vec<Diagnostic>>`.
+
+### What the check enforces
+
+| Rule | Reported when |
+| --- | --- |
+| `immutable` | `constitution.json` changes; any `evaluation`, `telemetry`, `logging` or `constitution` key, or an `acceptance` key outside a goal, changes in the manifest or a frontmatter; an existing document's frontmatter changes |
+| `forbidden_class` | a change belongs to an [edit class](#patch-classes) the constitution does not permit |
+| `unowned` | a change no class owns: `hive.json:/name`, a top-level `README.md`, or a file that is not part of a package at all |
+| `contamination` | a constitution canary appears in the edited manifest, memory, or any document |
+| `read_only` | a pinned memory identity, or its bindings, changes |
+| `context` | a context document changes outside its items, items move, or a new item is not at the end |
+| `sequence` | the per-class steps cannot each be valid on their own (see below) |
+| `original` | the *original* package is invalid, which is the host's problem rather than the editor's |
+
+Every [validation](Hive-language#validation) finding of the edited package
+is reported too, located: a seat's unresolved role at
+`hive.json:/seats/<i>/role`, a missing prompt at the manifest field naming
+it, bad frontmatter on the Markdown file, memory findings in `memory.json`.
+`diagnose(&package)` and `diagnose_documents(&files)` give the same collected
+report for one package; `validate` and `parse` still return the first finding
+as their error.
+
+### The review, and lineage
+
+An accepted edit returns a `Review`: `candidate`, the edited package, and
+`changes`, one `Patch` per touched class in class order (`prompt`,
+`context`, `memory`, `roster`, `topology`, `policy`, `goal`). Applying them in
+order with `patch::apply` from the original passes a valid package at every
+step and ends at exactly the candidate. The host records one lineage record
+per change, each the parent of the next; the last record's id is the edited
+package's content id. A host that evaluates only the whole edit gives every
+step the whole's scores and verdict.
+
+If the class order would pass through an invalid package — a new seat's
+memory binding must follow the roster change that adds the seat — the first
+order valid at every step is used. When none is, as for a new seat whose
+prompt frontmatter restates a binding the same edit adds, the check returns
+one `sequence` finding and the editor splits the edit.
+
+Memory *contents* are not files. A learning operation still travels as a
+`memory` patch through `patch::apply`, below.
+
 ## Patch classes
 
-A `Patch` has one `class` and an ordered list of operations. Every operation
-must stay within that class, and the constitution must permit the class.
+A change belongs to exactly one class. The check infers the classes an edit
+touched; a recorded `Patch` has one `class` and an ordered list of
+operations, every one within that class, and the constitution must permit the
+class.
 
 | Class | May change |
 | --- | --- |
@@ -68,7 +152,13 @@ any frontmatter, or an `acceptance` key outside a goal. A goal's own
 `acceptance` criteria are editable under `goal`. The host's acceptance
 settings in the constitution are not.
 
-## Operations
+## The recorded form: patches
+
+`check` derives patches; a host can also build one itself and call
+`patch::apply`, which it must do for memory learning. The rest of this
+section describes that wire.
+
+### Operations
 
 Each operation carries a precondition, the exact value it expects to find. If
 the package has moved on since the editor read it, the whole proposal fails
@@ -82,7 +172,7 @@ and nothing is applied.
 | `context` | `path`, `item`, `before`, `after` | Add, replace, or remove one `<!-- item:id -->` item. `before: null` requires the item to be absent; `after: null` removes it. |
 | `learning` | `identity`, `entry`, `watermark`, `before`, `after` | A memory write handed back to the host. The crate opens no store; the host checks `before` at `watermark` inside its own memory transaction. |
 
-## `apply`, `guard`, and `diff`
+### `apply`, `guard`, and `diff`
 
 `patch::apply(&package, &patch)` builds the candidate from a private copy,
 guards it, and returns an `AppliedPatch` holding the validated `candidate` and
@@ -129,10 +219,13 @@ of returning a patch the class couldn't apply.
 
 ## Walking through `self-improving`
 
+Each edit below is shown as the patch it records. Editing the file directly
+and running `check` derives exactly this patch.
+
 ### A prompt edit: accepted
 
 The editor saw the solver drop canceled invoices, so it appends one line to
-the solver's prompt:
+the solver's prompt, which records as:
 
 ```json
 {
@@ -235,15 +328,18 @@ These were also run against the package:
 | A `roster` patch creating `seats/auditor.md` | `ForbiddenClass` |
 | `guard` given the accepted prompt patch but a candidate that also rewrote `seats/critic.md` | `CandidateMismatch` |
 
-The `examples/self_edit.rs` example runs the same propose, `diff`, `apply`,
-record, and `accepted_head` cycle on a minimal in-code package rather than
-`self-improving`:
+The `examples/self_edit.rs` example runs the direct-edit cycle — an editor
+returning whole files, `check`, evaluation, one record per change, and
+`accepted_head` — on a minimal in-code package rather than `self-improving`.
+Its tampering editor also raises `max_turns`, and is refused with
+`constitution.json:/max_turns: immutable: ...`:
 
 ```sh
 cargo run -p tinyhivemind-lang --example self_edit
 ```
 
-`live_self_edit` does it with a live model as the editor; see the
+`live_self_edit` does it with a live model as the editor, which returns the
+whole new prompt file; see the
 [live hive language record](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-10-10-live-hive-language.md).
 
 ## Lineage
@@ -324,6 +420,7 @@ the other two.
 
 ## What the host still owns
 
+- Running `check` on every edit, and acting only on an accepted `Review`.
 - Running the held-out evaluation and choosing the verdict.
 - Storing every candidate package and every record.
 - Applying `learning` operations inside its own memory transaction, at the

@@ -21,7 +21,7 @@ boundaries or [Quick start](Quick-start) for a runnable example.
 | Bind agents to a desk and run completion episodes | `tinyhivemind_core::driver`, `tinyhivemind-tools`, and [Integration crates](Integration-crates) |
 | Run those episodes on OpenHuman agents | `tinyhivemind-openhuman` and [Integration crates](Integration-crates) |
 | Define a hive as a portable, validated package | `tinyhivemind-lang` and [Hive language](Hive-language) |
-| Let an editor change a hive under a fixed constitution | `tinyhivemind_lang::patch`, `lineage`, and [Hive language editing](Hive-language-editing) |
+| Let an editor change a hive under a fixed constitution | `tinyhivemind_lang::check`, `lineage`, and [Hive language editing](Hive-language-editing) |
 | Start from a ready-made hive and watch it run | [Hive gallery](Hive-gallery) |
 
 ## How a turn works
@@ -65,7 +65,7 @@ deposit in it. [Benchmarks](Benchmarks) reports the measured results and their
 limits, with separate pages for [scale](Benchmarks-scale),
 [private exchange](Benchmarks-private-exchange), and
 [live runs](Benchmarks-live). [Hive language](Hive-language) describes hive packages,
-[Hive language editing](Hive-language-editing) covers guarded edits and
+[Hive language editing](Hive-language-editing) covers checked direct edits and
 lineage, and [Hive gallery](Hive-gallery) runs the seven example packages.
 [Glossary](Glossary) defines the terms used
 throughout the wiki.
