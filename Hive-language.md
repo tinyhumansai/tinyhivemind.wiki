@@ -408,7 +408,9 @@ before using it. Validation re-checks every document path.
 
 The `hive_view` example does the file reading the library won't do. It loads a
 package directory into the map, parses it, lowers it, and then renders it or
-runs it offline through core's `hive::step`:
+runs it through core's `hive::step`, offline or with `--live` against a real
+model. A package of several desks runs one floor per desk, linked only by
+referral along its declared links (see [Hive gallery](Hive-gallery)):
 
 ```sh
 H=crates/tinyhivemind-lang/examples/hives

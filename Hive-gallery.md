@@ -33,9 +33,16 @@ Offline runs have no model behind them. `review-board` replays its
 The other four use `hive_view`'s seeded default script, in which seats
 propose `option-a`, `option-b`, or `option-c` blind and then mostly back the
 leader, so their endings show the protocol at work, not the content of their
-prompts. A package with several desks runs as one combined floor of every
-seat. Its topology and referrals are drawn and reported, but the offline loop
-doesn't route referrals between desks.
+prompts. A package with several desks runs one floor per desk: each desk has
+its own journal and episode, and takes its share of the package's quorum and
+turn budget. Desks reach each other only through core's referral fold, along
+declared `topology` and `referrals` links, in pipeline order (a desk opens once
+every desk linking forward into it has ended), within the referral policy's
+`max_hops`. A converged desk reports its answer down each outgoing link, and
+the last declared desk's ending is the hive's. The
+[`hive_view` README](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-lang/examples/hive_view/README.md#desk-routing)
+has the routing rules. With `--live`, a real model writes every line instead
+([Live runs](#live-runs)).
 
 ## review-board
 
@@ -122,7 +129,10 @@ Solid arrows are topology; dashed arrows are referral channels.
 cargo run -p tinyhivemind-lang --example hive_view -- $H/incident-response --run
 ```
 
-Offline, all six seats deliberate on one floor (`on desk floor — 6 seats`).
+Each desk runs on its own floor of three, with a quorum of two and nine
+turns. Triage decides first and refers its answer to fixers (hop 1); once
+fixers converge, their report back to triage is refused `desk_closed`, since
+triage has ended, and fixers' ending is the hive's.
 
 Live: `http://localhost:8099/?hive=incident-response`
 
@@ -223,9 +233,14 @@ chains the desks in a ring (`conjecture -> compute -> prove -> verify ->
 synthesis -> conjecture`). Referrals run into the verify desk from
 conjecture, compute, and prove, out of it to synthesis, and from synthesis
 back to prove. The constitution raises the caps to 200 turns and width 10.
-Blind rounds run ten seats at a time, the turn budget is 150, and quorum is a
-grounded majority of the room, 26, the threshold `EpisodePolicy::for_room(50)`
-derives.
+Blind rounds run ten seats at a time. The package declares a turn budget of
+150 and a grounded quorum of 26 (`EpisodePolicy::for_room(50)`), which each
+desk takes its share of: a quorum of 6 of its 10 seats and 30 turns.
+Referral is enabled with `max_hops: 4`, the depth of the `conjecture -> ... ->
+synthesis` pipeline, so synthesis's feedback reports to conjecture and prove
+are refused `hop_limit_reached`. Every seat prompt opens with a distinct
+persona (`You are a "..."`) that a live model plays, and every seat denies
+`web_search`, `web_fetch`, `browser`, and `http`.
 
 The full `--mermaid` output is 71 lines, one node per seat, which is too large
 to read here. This diagram is drawn at desk level by hand from the same output:
@@ -256,8 +271,9 @@ cargo run -p tinyhivemind-lang --example hive_view -- $H/math-swarm --mermaid   
 cargo run -p tinyhivemind-lang --example hive_view -- $H/math-swarm --run --seed 3
 ```
 
-Offline, all fifty seats run on one floor, so the quorum of 26 is hive-wide.
-Above 16 seats the live player switches to compact, numbered nodes.
+The desks run in pipeline order, each on its own floor with a quorum of six,
+and synthesis's ending is the hive's answer. Personas are cosmetic offline:
+the simulation draws behaviour from `sim.json`. Above 16 seats the live player switches to compact, numbered nodes.
 
 Live: `http://localhost:8099/?hive=math-swarm&seed=3`
 
@@ -276,9 +292,9 @@ cargo run --release -p tinyhivemind-lang --example hive_view -- \
 50 seeds, same problem per seed for every package; correct = exact answer
 
 package      seats accuracy converged deadlocked exhausted   idle  rounds   turns  ms/episode
-single-seat      1    0.640     1.000      0.000     0.000  0.000    2.00    2.00       0.011
-math-panel       5    0.580     0.720      0.000     0.280  0.000    2.30    8.62       0.058
-math-swarm      50    1.000     1.000      0.000     0.000  0.000    6.66   54.00       0.549
+single-seat      1    0.640     1.000      0.000     0.000  0.000    2.00    2.00       0.009
+math-panel       5    0.580     0.720      0.000     0.280  0.000    2.30    8.62       0.044
+math-swarm      50    0.980     1.000      0.000     0.000  0.000   12.54   84.90       1.207
 ```
 
 `ms/episode` is wall-clock time and varies between machines. The other
@@ -286,8 +302,12 @@ columns are deterministic for a given seed set. In the browser,
 `http://localhost:8099/?compare=math-panel,math-swarm&seeds=50` streams the
 same comparison with a per-seed strip.
 
-**The swarm decided correctly on all 50 seeds (1.00), against 0.64 for a
-single seat.** It converged every time, on a mean of 54 of its 150 turns.
+**The swarm decided correctly on 49 of 50 seeds (0.98), against 0.64 for a
+single seat.** It converged every time, on a mean of 85 of its 150 turns over
+12.5 rounds. Before desks were routed, the same fifty seats on one combined
+floor were right on all 50 seeds in 54 turns. The routed pipeline spends more
+turns because every desk holds its own blind round, and each desk decides on
+a quorum of six of its own ten seats instead of 26 of fifty.
 
 **The five-seat panel did worse than one seat: 0.58.** Adding seats didn't
 help it, for three reasons:
@@ -332,10 +352,56 @@ The ranges are shared by both math packages and were fixed before any run, so
 a swarm seat is no better than its panel counterpart. What the table shows is
 how the protocol, meaning quorum, grounded objection, blind rounds, and the
 turn budget, behaves under this error model. It doesn't show what real models
-would do. The multi-desk swarm also runs here as one combined floor: its
-topology and referrals are declared and drawn, but not routed.
+would do. For that, see [Live runs](#live-runs).
 
-The dated record of this run is
+## Live runs
+
+`--live` makes every seat turn a real chat completion on OpenRouter. Each seat
+is prompted with its persona and job, its role charter, its desk and linked
+desks, the trace grammar, and its own projection of its desk's journal, so
+blind rounds stay blind. Core still decides every round and ending, and the
+desk router still routes every referral. A reply is reduced to the first
+valid trace line; one without a valid line is recorded as a note that never
+votes.
+
+```sh
+export OPENROUTER_API_KEY=...        # read from the environment, never argv
+cargo run --release -p tinyhivemind-lang --example hive_view -- \
+  $H/math-swarm --run --live --seed 1 --problem lattice-5x8 --max-calls 300
+```
+
+`--model <id>` (else `OPENROUTER_MODEL`, else `openai/gpt-oss-120b:nitro`)
+picks the model, `--max-calls N` (default 300, at most 2000) is a hard cap,
+and `--max-tokens N` bounds each call. Add `--frames` for the NDJSON stream,
+which ends with a `usage` frame of calls, tokens, and cost. In the lab
+viewer, `&live=1` (with `&model=` and `&max_calls=`) runs the same thing when
+the server's environment carries the key. Every request body and response,
+`calls.ndjson`, `frames.ndjson`, and `usage.json` are kept under
+`hive-runs/hive-view/<package>-seed<N>-<ms>/` at the main checkout's root
+(git-ignored), or under `$HIVE_RUNS_DIR`.
+
+Live runs deny web access three ways. Every gallery seat denies the web
+tools. The request body carries no `tools`, `tool_choice`, `functions`,
+`plugins`, or `web_search_options`. And any model id containing `online`,
+`search`, `sonar`, or `web` is refused before a call is made, by both the
+binary and the viewer server.
+
+Seed 1, `openai/gpt-oss-120b:nitro`:
+
+| Package | Problem | Outcome | Calls | Tokens | Cost | Wall |
+| --- | --- | --- | --- | --- | --- | --- |
+| math-panel | lattice-5x8 | correct | 6 | 4,453 | $0.0020 | 1.6 s |
+| math-swarm | lattice-5x8 | correct, via synthesis in 13 rounds | 58 | 46,104 | $0.0186 | 14.5 s |
+| math-swarm | digitsum-2pow50 | correct | 55 | not recorded | $0.0231 | not recorded |
+
+These are single runs, not a benchmark: three episodes on one seed show the
+routed pipeline working end to end with a real model, not how often it is
+right.
+
+## Record
+
+The dated record of the comparison, with an update for routed desks and these
+live runs, is
 [`docs/experiments/2026-10-11-math-hive-scale.md`](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/experiments/2026-10-11-math-hive-scale.md).
 [Benchmarks: scale](Benchmarks-scale) reports the core benchmark harness's
 separate scale results.
