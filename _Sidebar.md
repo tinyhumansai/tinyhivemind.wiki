@@ -28,6 +28,11 @@
 - [Benchmarks: private exchange](Benchmarks-private-exchange)
 - [Benchmarks: scale](Benchmarks-scale)
 
+**Hive language**
+- [Hive language](Hive-language)
+- [Hive language editing](Hive-language-editing)
+- [Hive gallery](Hive-gallery)
+
 **Working on it**
 - [Host integration](Host-integration)
 - [Development](Development)

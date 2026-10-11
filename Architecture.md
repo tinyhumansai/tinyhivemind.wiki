@@ -2,13 +2,15 @@
 
 The host owns the transcript and assigns a global sequence to every row.
 TinyHiveMind receives snapshots or borrowed views of that data and returns
-decisions. The three crates are split by dependency boundary.
+decisions. The five crates are split by dependency boundary.
 
 | Crate | Responsibility | Waiting boundary |
 | --- | --- | --- |
 | `tinyhivemind-core` | Grammar, session ports, hive folds, routing, TypeSafe System One, and completion driver | Host-supplied ports |
 | `tinyhivemind-tools` | Native `tinytools::ToolSpec` definitions, call validation, and records | None |
-| `tinyhivemind-openhuman` | OpenHuman seat runners and loop over a host-owned journal | OpenHuman and host `Journal` |
+| `tinyhivemind-hives` | Durable coordination of host-supplied agents across dynamic hives, one serialized turn stream per agent | Async `Storage` port (memory, SQLite, or host) and host `AgentRunner` handles |
+| `tinyhivemind-lang` | Portable hive packages: parse, validate, and lower to core values; guarded edits and content-addressed lineage. See [Hive language](Hive-language) | None |
+| `tinyhivemind-openhuman` | Attaches hive tools to OpenHuman agents and hands their turns to the `tinyhivemind-hives` coordinator; converts lowered packages for OpenHuman | OpenHuman runtime and the coordinator |
 
 Within core, the `runtime`, `hive`, `embed`, `typesafe`, and `driver` modules
 separate concerns without separate Cargo packages. The
