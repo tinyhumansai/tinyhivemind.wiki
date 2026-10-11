@@ -30,6 +30,7 @@
 
 **Hive language**
 - [Hive language](Hive-language)
+- [Hive language defaults](Hive-language-defaults)
 - [Hive language editing](Hive-language-editing)
 - [Hive gallery](Hive-gallery)
 

@@ -64,8 +64,10 @@ character, has an empty, `.`, or `..` segment, or contains `:`.
 
 The examples on this page come from the
 [`review-board`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-lang/examples/hives/review-board)
-package, trimmed where marked. Every field is required except the nullable
-ones such as `model`, which may be left out, and unknown fields are rejected.
+package, trimmed where marked. The gallery writes every field out, but only
+`$schema`, `version`, `id`, `name` and `seats` are required; everything else
+has a default (see [Hive language defaults](Hive-language-defaults)).
+Unknown fields are always rejected.
 
 ```json
 {
@@ -106,7 +108,9 @@ in `roles/`.
 A seat fills one role and has one prompt under `seats/`. `template` names a
 host factory and must not be blank. `config` is non-secret host
 configuration, passed through untouched. `model`, `tools`, `mcp`, and `skills`
-go to the host's seat factory. No credential ever appears here.
+go to the host's seat factory. No credential ever appears here. Only `id`,
+`role`, `prompt` and `template` are required: `label` defaults to the `id`,
+`config` to `{}`, `model` to `null`, and `tools`, `mcp` and `skills` to empty.
 
 ```json
   "desks": [
@@ -127,7 +131,8 @@ go to the host's seat factory. No credential ever appears here.
 
 A desk is core's own `Desk` value, in its own wire form; see
 [Desks and rosters](Desks-and-rosters). Every member must be a declared seat,
-listed once. `review-board` leaves the rest empty. The other packages fill
+listed once. In a manifest a desk may leave out `description` (`null`) and
+`responder_mode` (`lead`). `review-board` leaves the rest empty. The other packages fill
 them in:
 
 - **Goals** have a description, `acceptance` criteria the host evaluates, and
@@ -170,9 +175,12 @@ them in:
 
 `policies` reuses core's policy structs in their own wire form: `episode` is
 [`EpisodePolicy`](Episode-policy), `routing` is the semantic routing policy,
-and so on. All eleven sections are required, and so is every non-nullable field inside
-them. A package that wants the defaults still writes them, so the file says
-exactly what will run. The
+and so on. Any block, and any field inside a block, may be left out and takes
+its `Policies::default()` value: objects merge into the default key by key,
+and arrays and scalars replace it, so `{"episode": {"turn_budget": 20}}`
+changes one setting. The gallery still writes every block out, so each file
+says exactly what will run, and a parsed package always serializes in full.
+The
 routing probabilities are integer parts per million, where `1000000` is
 certainty and `250000` is one in four. `coordinator` holds host-neutral
 settings that the OpenHuman adapter copies field by field into its
@@ -344,8 +352,9 @@ A few rules are worth calling out:
 - **Widths and budgets.** `turn_budget` must be nonzero and at most
   `max_turns`. `round_width` must be nonzero and at most `revealed_width`,
   which in turn must be at most `max_width`. This is stricter than core, where
-  the default blind width is 4 and the revealed width is 1, so a package has to
-  choose compatible widths explicitly. Division, routing, and coordinator
+  the default blind width is 4 and the revealed width is 1, so the language's
+  default episode uses 1 for both and a package that widens the blind round
+  must widen `revealed_width` too. Division, routing, and coordinator
   widths are also capped by `max_width`, and the conduct turn walls by
   `max_turns`. These caps apply whatever edit class produced the package.
 - **Probabilities.** A routing probability above `1000000` fails to decode
