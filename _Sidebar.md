@@ -32,6 +32,8 @@
 - [Hive language](Hive-language)
 - [Hive language defaults](Hive-language-defaults)
 - [Hive language editing](Hive-language-editing)
+- [Integrations](Integrations)
+- [Executable tools](Executable-tools)
 - [Hive gallery](Hive-gallery)
 
 **Working on it**

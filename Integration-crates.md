@@ -43,6 +43,27 @@ owns the executor, transcript, durable appends, and saved conductor state.
 The OpenHuman example also uses OpenHuman's `AgentRegistryEntry`, which is
 separate from the retired `AgentRegistry`.
 
+## Deploy a hive package
+
+`tinyhivemind-lang` defines a hive, including what its agents run with (see
+[Integrations](Integrations)). `tinyhivemind-openhuman` deploys it:
+`PackageSource::load` checks a package directory and
+`HiveDeployment::from_packages` builds one runtime from one or more packages,
+with seats, MCP servers, skills, permissions, workflows and toolpack group modes
+applied. `HiveConfig`, the adapter's own manifest format, is retired as an input,
+so a package is the only definition to write, edit and check. The adapter's
+deployment plan is crate-internal.
+
+`tinyhivemind-exec` runs the executable tools and hooks a package declares.
+It depends on `tinyhivemind-lang` for the declarations and `tinytools` for the
+native tool trait, names no harness type, and spawns processes, so it is outside
+the pure crates `assert-pure.sh` guards. `ProgramTool` presents one declaration
+as a `tinytools::Tool`; `HookRunner` runs a seat's `pre_tool_use`,
+`post_tool_use` and `stop` hooks; `run` makes one call under the
+[calling convention](Executable-tools#the-calling-convention). Any host that
+speaks `tinytools` can attach its tools; the OpenHuman adapter does so for every
+seat.
+
 See the [OpenHuman crate README](https://github.com/tinyhumansai/tinyhivemind/blob/main/crates/tinyhivemind-openhuman/README.md)
 and [standalone example](https://github.com/tinyhumansai/tinyhivemind/tree/main/examples/openhuman)
 for the runner setup.

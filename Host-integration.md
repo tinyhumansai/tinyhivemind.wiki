@@ -67,6 +67,43 @@ host's own MCP tools, such as a DeepSWE tool server. See
 [Integration crates](Integration-crates) and
 [ADR 0027](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0027-retire-unused-adapters-and-optional-mechanisms.md).
 
+## Deploying a hive package
+
+A hive is defined once, as a [hive package](Hive-language), and the OpenHuman
+adapter deploys the package itself. The earlier `HiveConfig` JSON and Markdown
+manifests, `load_dir` and the YAML profile frontmatter are retired as an input
+([ADR 0034](https://github.com/tinyhumansai/tinyhivemind/blob/main/docs/adr/0034-the-hive-language-defines-the-deployment.md));
+the plan the adapter builds from is crate-internal and is produced from
+packages.
+
+```rust,ignore
+let package = PackageSource::load("hives/release-desk")?;
+let deployment = HiveDeployment::from_packages(
+    vec![package], Arc::new(EnvironmentSecrets), BuildOptions::default(),
+).await?;
+```
+
+`PackageSource::load` reads a directory (skipping dot-files) and checks it,
+failing with every located finding. A host that adjusts a loaded package, for
+example a per-run `deployment_id`, uses `PackageSource::read`, edits the
+`Package` and builds a source with `PackageSource::new`. `from_packages` takes
+one or more sources onto one runtime, one hive each; a seat id that several
+declare is one agent whose [integration](Integrations#several-packages-one-deployment)
+must agree. It attaches what the plan does not carry: each seat's executable
+tools and hooks (run by `tinyhivemind-exec`; see [Executable tools](Executable-tools)),
+skill bundles, and the `session` and `jev` settings. Credentials resolve through
+the `SecretResolver` you pass, at construction. A host with its own tools or
+effect classifier passes them in `BuildOptions`; package tools are classified
+by their declared `side_effects` and everything else is left to the host.
+
+To iterate on a tool without a model, the `run_package` example calls it as a
+seat's turn would, hooks first:
+
+```sh
+cargo run -p tinyhivemind-openhuman --example run_package -- <dir> --seat scout \
+  --call word_count --args '{"text":"one two three"}'
+```
+
 ## What the host must supply
 
 The trace grammar parses authored markers; it does not teach an agent to use

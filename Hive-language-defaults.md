@@ -9,11 +9,25 @@ not.
 | Where | Required | Default for anything omitted |
 | --- | --- | --- |
 | `hive.json` | `$schema`, `version`, `id`, `name`, `seats` | lists `[]`; `policies` and `coordinator` their defaults |
-| seat | `id`, `role`, `prompt`, `template` | `label` = `id`; `config` `{}`; `model` `null`; `tools`, `mcp`, `skills` empty |
+| seat | `id`, `role`, `prompt`, `template` | `label` = `id`; `config` `{}`; `model`, `profile`, `agent_id`, `permissions` `null`; `limits` unset; `tools`, `mcp`, `skills`, `toolpacks`, `hooks`, `context` empty |
 | desk | `id`, `name`, `members` | `description` `null`; `responder_mode` `lead` |
 | goal | `id`, `description` | `acceptance`, `subgoals` `[]` |
 | `policies` | nothing | `Policies::default()`, block by block and field by field |
 | `coordinator` | nothing | `round_width` 1; conduct walls 6 and 60; `broadcast_budget` and retention `null` |
+| `runtime` | nothing | `concurrency` 4; `session_store` `memory`; `memory_engine` `disabled`; `autonomy` `supervised`; `sandbox` `none`; `include_user_skills` and `start_scheduler` `false`; `deployment_id`, `workspace`, `max_agents`, `provider`, `model`, `permissions` `null`; `toolpacks` `[]`; `limits` unset |
+| `providers[]` | `id` | `kind` `inherit`; `endpoint`, `credential` `null` |
+| `models[]` | `id`, `name` | `provider`, `temperature`, `max_tokens` `null`; `limits` unset |
+| `mcp[]` | `id`, `endpoint` | `transport` `stdio`; `args`, `env`, `headers`, `deny_tools` empty; `tools` `null` (every tool) |
+| `skills[]` | `id` | nothing else |
+| `tools[]` | `id`, `description`, `command` | `args` `{"type":"object"}`; `argv` `[]`; `stdin` `json`; `output` `text`; `timeout_ms` 60000; `env` `{}`; `side_effects` `write`; `cwd` `workspace` |
+| `toolpacks[]` | `id` | `description` empty; `tools`, `mcp`, `skills` `[]`; `groups` `{}` |
+| `permissions[]` | `id` | `access` `supervised`; `sandbox` `none`; `allow_tools`, `send_destinations`, `send_operations` `null`; `deny_tools` `[]`; `tool_rules` `null` |
+| `profiles[]` | `id` | every seat integration field as for a seat; `subagents` `[]`; `bare_prompt` `false`; `definition_base` `null` |
+| `hooks[]` | `id`, `run` | `event` `pre_tool_use`; `matcher` `null` (every tool); `fail_closed` `false`; `timeout_ms` `null` (the tool's) |
+| `session` | nothing | every field `null`, so the harness default applies |
+| `jev` | nothing | `ranker` `jev`; `route` `auto`; `top_k` 3; `base_url` `null` |
+| `features` | nothing | `{}`; each of `mcp`, `skills`, `script_tools`, `hooks` is on unless `false` |
+| `workflows[]` | `id`, `schedule`, `target`, `prompt` | `enabled` `true`; `retries` 0; `single_flight` `true` |
 | `constitution.json` | nothing | `max_turns` 60; `max_width` 8; lists `[]`; opaque settings `null` |
 | `memory.json` | `root` | `identities`, `bindings` `[]` |
 | memory identity | `id`, `namespace`, `kind`, `lifecycle` | `read_only` `false`; `fork_parent` `null` |
@@ -46,6 +60,12 @@ A minimal package is the `hive.json` and `memory.json` below, a
 ```json
 { "root": "team:mini" }
 ```
+
+A package without any integration section lowers exactly as before. The
+sections and what they mean are in [Integrations](Integrations); the executable
+tool fields are in [Executable tools](Executable-tools). A secret is never a
+default: a `credential`, an MCP `env` or `headers` value and a tool's `env`
+value must be a reference, `{"env": "NAME"}` or `{"store": "key"}`.
 
 ## How `policies` merges
 

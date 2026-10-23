@@ -5,8 +5,11 @@ policies, and memory layout. `tinyhivemind-lang` reads a package, checks it,
 and turns it into the core values a host needs to start the hive. Because the
 whole definition is data, an editor can edit its files directly and the host
 can check, evaluate, and archive that change. [Hive language editing](Hive-language-editing)
-covers that part. [Hive gallery](Hive-gallery) walks through the seven example
-packages.
+covers that part. [Hive gallery](Hive-gallery) walks through the example
+packages. [Integrations](Integrations) covers what a hive's agents run with
+(providers, models, MCP servers, skills, permissions, workflows) and
+[Executable tools](Executable-tools) the tools and hooks a package ships as
+scripts.
 
 This page describes the format and the three calls that handle it: `parse`,
 `validate`, and `lower`. The accepted behavior is in the
@@ -42,7 +45,9 @@ review-board/
 ├── seats/author.md      # one prompt per seat, optional JSON frontmatter
 ├── seats/reviewer-a.md
 ├── seats/reviewer-b.md
-└── context/*.md         # shared documents split into stable items (optional)
+├── context/*.md         # shared documents split into stable items (optional)
+├── tools/*              # executable tool and hook sources (optional)
+└── skills/<id>/SKILL.md # skill bundles (optional)
 ```
 
 `parse` sorts the keys it is given into three groups:
@@ -53,6 +58,8 @@ review-board/
   `Package::documents`. That includes Markdown no manifest entry references,
   such as a `README.md`. It is accepted and kept, so it counts toward the
   package's [content identity](Hive-language-editing#lineage).
+- Every file under `tools/` and `skills/` is kept too, whatever its extension,
+  so scripts take part in the package's content identity and lineage.
 - Every other file is dropped. The gallery uses this: `script.json` and
   `sim.json` belong to the `hive_view` example, not to the package.
 
@@ -107,10 +114,14 @@ in `roles/`.
 
 A seat fills one role and has one prompt under `seats/`. `template` names a
 host factory and must not be blank. `config` is non-secret host
-configuration, passed through untouched. `model`, `tools`, `mcp`, and `skills`
-go to the host's seat factory. No credential ever appears here. Only `id`,
+configuration, passed through untouched. `model`, `mcp`, and `skills`
+reference the manifest's `models`, `mcp` and `skills` sections by id, and
+`tools` allows or denies tool names. A seat also takes `profile`, `agent_id`,
+`toolpacks`, `hooks`, `permissions`, `limits` and `context`; see
+[Integrations](Integrations). No credential ever appears here. Only `id`,
 `role`, `prompt` and `template` are required: `label` defaults to the `id`,
-`config` to `{}`, `model` to `null`, and `tools`, `mcp` and `skills` to empty.
+`config` to `{}`, `model`, `profile`, `agent_id` and `permissions` to `null`,
+`limits` to none, and every list to empty.
 
 ```json
   "desks": [
@@ -286,7 +297,8 @@ first `\n---\n`. The manifest is the source of truth, and frontmatter may only
 repeat it:
 
 - A seat's frontmatter may hold any field of its manifest seat (`id`, `label`,
-  `role`, `prompt`, `template`, `config`, `model`, `tools`, `mcp`, `skills`)
+  `role`, `prompt`, `template`, `config`, `model`, `tools`, `mcp`, `skills`, and the
+  [integration fields](Integrations#seats-and-profiles))
   and its memory binding settings (`reads`, `recall_at`, `budget_chars`,
   `remember`, plus `memory` for the bound identity id). Each value must equal
   the manifest's value.
@@ -346,6 +358,7 @@ change.
 | A protected, out-of-root, inheriting, or wrongly pinned memory reach | `MemoryAccess` | `forbidden memory access team:other` |
 | Malformed or duplicate context item markers | `Context` | `invalid context item markers in <path>` |
 | Frontmatter disagreeing with the manifest | `Frontmatter` | `frontmatter disagrees with manifest for author` |
+| An integration setting the harness cannot run (`sqlite` sessions without a workspace, a `matcher` on a `stop` hook, an `argv` placeholder naming no argument) | `Integration` | `invalid integration tools.grep_repo.argv: placeholder names no argument` |
 
 A few rules are worth calling out:
 
@@ -384,11 +397,12 @@ can activate:
 | `id`, `name` | The package identity and display name |
 | `desks` | Core `Desk` values, ready for the [roster](Desks-and-rosters) |
 | `candidates` | One routing `RouteCandidate` per seat: the role filled in, the role's charter body as the description, and `tools.allow` as capabilities |
-| `seats` | One `LoweredSeat` per seat: the factory `template` and `config`, the prompt body without frontmatter, model, tools, MCP, skills, and the resolved memory binding |
+| `seats` | One `LoweredSeat` per seat: the factory `template` and `config`, the prompt body without frontmatter, the resolved memory binding, and its `integration`: model and provider, tool access, MCP servers, skills, executable tools, hooks, permissions, limits and context, after [precedence](Integrations#precedence) |
 | `policies`, `coordinator` | The core policies and coordinator settings, unchanged |
 | `goals`, `missions`, `topology`, `referrals` | Kept as declared, for the host to install |
 | `context` | Each declared context path with its full contents |
 | `memory` | The whole memory spec, without contents |
+| `integrations` | The runtime, default provider, model and permissions, session, Jev, features and workflows, resolved |
 
 A seat with a memory binding gets a `LoweredMemoryBinding`. Its `agent_id` is
 the text after the namespace's last `:`, and its `root` is the text before the

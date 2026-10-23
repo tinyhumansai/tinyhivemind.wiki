@@ -94,7 +94,7 @@ packages. Either returns `Result<Review, Vec<Diagnostic>>`.
 | --- | --- |
 | `immutable` | `constitution.json` changes; any `evaluation`, `telemetry`, `logging` or `constitution` key, or an `acceptance` key outside a goal, changes in the manifest or a frontmatter; an existing document's frontmatter changes |
 | `forbidden_class` | a change belongs to an [edit class](#patch-classes) the constitution does not permit |
-| `unowned` | a change no class owns: `hive.json:/name`, a top-level `README.md`, or a file that is not part of a package at all |
+| `unowned` | a change no class owns: `hive.json:/name`, a top-level `README.md`, or a file that is not part of a package at all (only Markdown and files under `tools/` and `skills/` are) |
 | `contamination` | a constitution canary appears in the edited manifest, memory, or any document |
 | `read_only` | a pinned memory identity, or its bindings, changes |
 | `context` | a context document changes outside its items, items move, or a new item is not at the end |
@@ -113,7 +113,7 @@ as their error.
 
 An accepted edit returns a `Review`: `candidate`, the edited package, and
 `changes`, one `Patch` per touched class in class order (`prompt`,
-`context`, `memory`, `roster`, `topology`, `policy`, `goal`). Applying them in
+`context`, `memory`, `roster`, `topology`, `policy`, `goal`, `integration`). Applying them in
 order with `patch::apply` from the original passes a valid package at every
 step and ends at exactly the candidate. The host records one lineage record
 per change, each the parent of the next; the last record's id is the edited
@@ -145,6 +145,19 @@ class.
 | `topology` | `/manifest/topology`, `/manifest/referrals` |
 | `policy` | `/manifest/policies`, `/manifest/coordinator` |
 | `goal` | `/manifest/goals`, `/manifest/missions` |
+| `integration` | What the agents run with: `/manifest/runtime`, `providers`, `models`, `mcp`, `skills`, `tools`, `toolpacks`, `permissions`, `profiles`, `hooks`, `session`, `jev`, `features`, `workflows`; the integration fields of a seat (`profile`, `agent_id`, `toolpacks`, `hooks`, `permissions`, `limits`, `context`); and every file under `tools/` and `skills/` |
+
+Files under `tools/` and `skills/` are edited **whole**: an executable script
+or a skill file is replaced, created or retired as one document, not as
+prompt-style body text. A leading `---` block in a script or `SKILL.md` is its
+own content, so the frontmatter rule that protects seat prompts does not apply
+to it. `integration` is the class that decides reach: a constitution that does
+not list it in `permitted_edits` stops a self-edit from granting itself a tool,
+an MCP server, a permission or a new hook, and an editor whose
+`permitted_edits` is `["prompt"]` cannot swap a tool's script either. Seat
+rosters stay under `roster`, so adding a seat and giving it a profile are two
+classes. See [Integrations](Integrations) and
+[Executable tools](Executable-tools).
 
 No class can write the constitution. No class can write an `evaluation`,
 `telemetry`, `logging`, or `constitution` key anywhere in the manifest or in

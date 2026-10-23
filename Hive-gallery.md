@@ -1,6 +1,6 @@
 # Hive gallery
 
-Seven complete [hive packages](Hive-language) ship in
+Eight complete [hive packages](Hive-language) ship in
 [`crates/tinyhivemind-lang/examples/hives/`](https://github.com/tinyhumansai/tinyhivemind/tree/main/crates/tinyhivemind-lang/examples/hives).
 Between them they use every part of the language. Each package's `README.md`
 says what it demonstrates, and `tests/gallery_packages.rs` parses and lowers
@@ -15,6 +15,7 @@ every one and pins the facts it exists to show.
 | [`self-improving`](#self-improving) | 3 | 1 | A constitution with permitted edits, canaries, protected namespaces |
 | [`math-panel`](#math-panel) | 5 | 1 | Five unreliable seats solving exact problems |
 | [`math-swarm`](#math-swarm) | 50 | 5 | Fifty seats in five linked desks on the same problems |
+| `integrations` | 2 | 1 | Every [integration](Integrations) section, with bash and Python tools, a script hook and a skill |
 
 Every diagram below is the output of `hive_view <dir> --mermaid`. Every run
 command is relative to the repository root, using
